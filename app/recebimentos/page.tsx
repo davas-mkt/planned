@@ -185,7 +185,7 @@ function RelatorioRecebimentos() {
   const ord = [...formas.entries()].sort((a, b) => b[1] - a[1]);
   const total = recebidas.reduce((s, x) => s + x.valor, 0);
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <Card>
         <CardHead title="Recebido por mês" sub="Últimos 6 meses" />
         <Colunas dados={porMes} fmt={(v) => (v >= 1000 ? `${String(Math.round(v / 100) / 10).replace(".", ",")} mil` : brl(v))} />

@@ -117,7 +117,7 @@ function RelatorioPedidos() {
           { label: "Entregues com atraso", value: String(comAtraso.length), note: entregues.length ? `${Math.round((comAtraso.length / entregues.length) * 100)}% das entregas` : "—", alert: comAtraso.length > 0 },
         ]}
       />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-4">
           <CardHead title="Pedidos por etapa" sub="Situação hoje" />
           {porEtapa.map(([e, n]) => (

@@ -88,7 +88,7 @@ export default function Configuracoes() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           <Card className="flex flex-col gap-3.5">
             <CardHead title="Dados da marcenaria" sub="Aparecem no PDF do orçamento" />

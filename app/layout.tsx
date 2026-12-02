@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <StoreProvider>
-            <div className="flex min-h-screen">
+            <div className="flex min-h-screen overflow-x-clip">
               <Sidebar />
               <main className="min-w-0 flex-1 px-5 pt-5 pb-28 md:px-12 md:pt-10 md:pb-12 print:p-0">
                 <div className="mx-auto flex max-w-[1240px] flex-col gap-4 md:gap-6">

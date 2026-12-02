@@ -75,7 +75,7 @@ export default function OrcamentoDetalhe() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-4">
           <Card>
             <CardHead title="O que o cliente vê" sub="Texto do PDF" action={o.situacao !== "Aprovado" ? <EditarLink id={o.id} /> : undefined} />

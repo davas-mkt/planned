@@ -125,7 +125,7 @@ function RelatorioOrcamentos() {
   const motivosOrd = [...motivos.entries()].sort((a, b) => b[1] - a[1]);
   const total = periodo.length;
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <Card>
         <CardHead title="Valor aprovado por mês" sub="Últimos 6 meses" />
         <Colunas dados={porMes} fmt={(v) => (v >= 1000 ? `${Math.round(v / 100) / 10}`.replace(".", ",") + " mil" : brl(v))} />

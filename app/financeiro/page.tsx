@@ -160,7 +160,7 @@ function RelatorioFinanceiro({ mes }: { mes: string }) {
   });
   const max = Math.max(1, ...linhas.flatMap((l) => [l.e, l.s]));
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card className="flex flex-col gap-4">
         <CardHead title="Despesas por categoria" sub={`${fmtMes(mes)} · ${brl(total)}`} />
         {ord.length === 0 && <p className="text-sm text-muted">Nenhuma despesa paga neste mês.</p>}

@@ -84,7 +84,7 @@ export function OrcamentoForm({ orcamento, clienteInicial }: { orcamento?: Orcam
         salvar(false);
       }}
     >
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-4">
           <Card className="flex flex-col gap-3.5">
             <CardHead title="Cliente e móvel" />

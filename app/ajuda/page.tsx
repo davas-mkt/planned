@@ -75,7 +75,7 @@ export default function Ajuda() {
     <>
       <PageHeader back title="Ajuda" sub="Guias curtos para as tarefas do dia a dia" />
       <SearchField placeholder="O que você quer fazer?" value={busca} onChange={setBusca} className="md:py-3" />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_392px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_392px]">
         <Card>
           <CardHead title="Tarefas principais" />
           {lista.length === 0 && <p className="border-t border-line py-4 text-sm text-muted">Nenhum guia encontrado.</p>}

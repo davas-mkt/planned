@@ -28,7 +28,7 @@ function Form() {
 
   return (
     <form
-      className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+      className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
       onSubmit={(e) => {
         e.preventDefault();
         if (!valido) return;

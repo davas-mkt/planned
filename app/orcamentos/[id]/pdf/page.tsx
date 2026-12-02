@@ -46,15 +46,15 @@ export default function OrcamentoPdf() {
         />
       </div>
 
-      <article className="mx-auto w-full max-w-[794px] rounded-[10px] border border-line bg-white p-8 text-[#1c1a17] shadow-sm md:p-14 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
-        <header className="flex items-start gap-5 border-b border-[#dcd5ca] pb-6">
+      <article className="mx-auto w-full max-w-[794px] rounded-[10px] border border-line bg-white p-5 text-[#1c1a17] shadow-sm md:p-14 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
+        <header className="flex flex-wrap items-start gap-5 border-b border-[#dcd5ca] pb-6">
           {cfg.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={cfg.logo} alt="" className="size-16 object-contain" />
           ) : (
             <div className="flex size-16 items-center justify-center rounded-lg bg-[#1f1b17] text-3xl font-medium text-[#F4F1EC]">{cfg.nome[0]}</div>
           )}
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <div className="text-2xl font-medium tracking-[-0.01em]">{cfg.nome}</div>
             <div className="text-sm text-[#6b645b]">{cfg.slogan}</div>
             <div className="pt-1 text-[13px] text-[#6b645b]">{[cfg.whatsapp, cfg.email, cfg.endereco].filter(Boolean).join(" · ")}</div>
@@ -79,7 +79,7 @@ export default function OrcamentoPdf() {
 
         <section className="flex items-center rounded-lg bg-[#f4f1ec] px-5 py-4">
           <span className="flex-1 text-[15px] font-medium">Valor total</span>
-          <span className="text-[28px] font-medium tracking-[-0.01em]">{brl(o.valor)}</span>
+          <span className="text-[22px] font-medium tracking-[-0.01em] md:text-[28px]">{brl(o.valor)}</span>
         </section>
 
         <section className="grid gap-4 py-6 text-[15px] md:grid-cols-3 print:grid-cols-3">

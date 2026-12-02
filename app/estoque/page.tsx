@@ -198,7 +198,7 @@ function RelatorioEstoque() {
           { label: "Perdas (6 meses)", value: brl(perdas) },
         ]}
       />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-4">
           <CardHead title="Valor por categoria" />
           {[...porCat.entries()].map(([c, v]) => (

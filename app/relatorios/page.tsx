@@ -86,7 +86,7 @@ export default function Relatorios() {
         ]}
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <Card>
           <CardHead title="Faturamento por mês" sub="Valor recebido em cada mês" />
           <Colunas dados={porMes} destaque={melhor} fmt={mil} />
@@ -105,7 +105,7 @@ export default function Relatorios() {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-4">
           <CardHead title="Pedidos por etapa" sub="Situação hoje" />
           {etapas.map(([e, q]) => (

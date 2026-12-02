@@ -59,7 +59,7 @@ export default function Inicio() {
         ]}
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_392px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_392px]">
         <div className="flex flex-col gap-4">
           <Card>
             <CardHead title="Entregas e prazos" action="Ver pedidos" href="/pedidos" />

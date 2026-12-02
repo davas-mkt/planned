@@ -46,7 +46,7 @@ export default function NovaCompra() {
     <>
       <PageHeader back backHref="/compras" backLabel="Compras" title="Nova compra" />
       <form
-        className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]"
+        className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]"
         onSubmit={(e) => {
           e.preventDefault();
           if (!fornecedorId || validas.length === 0) return;

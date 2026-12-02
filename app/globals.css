@@ -88,6 +88,13 @@ html.dark {
   color-scheme: dark;
 }
 
+/* Celular: a página nunca arrasta para os lados. */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   background: var(--paper);
   color: var(--ink);
