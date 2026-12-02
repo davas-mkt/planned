@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { ArrowDownUp, Pencil } from "lucide-react";
-import { Button, Card, CardHead, Filters, HBar, IconButton, KpiGrid, MobileList, Modal, PageHeader, Pill, SmallButton, Table, Two, ViewTabs, type Vista } from "@/components/ui";
+import { Button, Filters, IconButton, MobileList, Modal, PageHeader, Pill, SmallButton, Table, Two, ViewTabs, type Vista } from "@/components/ui";
 import { CATEGORIAS_MATERIAL, MaterialModal, MovimentacaoModal } from "@/components/forms";
+import { RelatorioEstoque } from "@/components/relatorios";
 import { useDB } from "@/lib/store";
-import { addMeses, brl, fmtData, hoje, numStr } from "@/lib/format";
+import { brl, fmtData, numStr } from "@/lib/format";
 import { bate, materialAcabando, numeroFmt } from "@/lib/regras";
 import type { Material, Movimentacao } from "@/lib/types";
 
@@ -168,56 +169,5 @@ function Historico({ id, descMov, onClose, onMov, onEditar }: { id: string; desc
         ))}
       </div>
     </Modal>
-  );
-}
-
-function RelatorioEstoque() {
-  const db = useDB();
-  const T = hoje();
-  const inicio = addMeses(T, -6);
-  const valorTotal = db.materiais.reduce((s, m) => s + m.qtd * m.custo, 0);
-  const porCat = new Map<string, number>();
-  db.materiais.forEach((m) => porCat.set(m.categoria, (porCat.get(m.categoria) ?? 0) + m.qtd * m.custo));
-  const uso = new Map<string, number>();
-  db.movimentacoes.filter((x) => x.tipo === "Uso" && x.data >= inicio).forEach((x) => uso.set(x.materialId, (uso.get(x.materialId) ?? 0) - x.qtd));
-  const usoOrd = [...uso.entries()]
-    .map(([id, q]) => ({ m: db.materiais.find((x) => x.id === id), q }))
-    .filter((x) => x.m)
-    .map((x) => ({ ...x, v: x.q * x.m!.custo }))
-    .sort((a, b) => b.v - a.v)
-    .slice(0, 6);
-  const perdas = db.movimentacoes.filter((x) => x.tipo === "Perda" && x.data >= inicio).reduce((s, x) => s + -x.qtd * (db.materiais.find((m) => m.id === x.materialId)?.custo ?? 0), 0);
-  const acabando = db.materiais.filter(materialAcabando);
-  return (
-    <>
-      <KpiGrid
-        items={[
-          { label: "Valor em estoque", value: brl(valorTotal), note: "Pelo último custo" },
-          { label: "Materiais", value: String(db.materiais.length) },
-          { label: "Acabando", value: String(acabando.length), note: acabando.map((m) => m.nome).slice(0, 2).join(", ") || "Tudo acima do mínimo", alert: acabando.length > 0 },
-          { label: "Perdas (6 meses)", value: brl(perdas) },
-        ]}
-      />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card className="flex flex-col gap-4">
-          <CardHead title="Valor por categoria" />
-          {[...porCat.entries()].map(([c, v]) => (
-            <HBar key={c} label={c} value={v} max={valorTotal} text={brl(v)} color="var(--ink)" />
-          ))}
-        </Card>
-        <Card>
-          <CardHead title="Materiais mais usados" sub="Últimos 6 meses" />
-          {usoOrd.map(({ m, q, v }) => (
-            <div key={m!.id} className="flex items-center gap-3 border-t border-line py-3 text-[15px]">
-              <span className="flex-1">{m!.nome}</span>
-              <span className="text-sm text-muted">
-                {numStr(q)} {m!.un}
-              </span>
-              <span className="w-[90px] text-right font-medium">{brl(v)}</span>
-            </div>
-          ))}
-        </Card>
-      </div>
-    </>
   );
 }

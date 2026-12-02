@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { Truck } from "lucide-react";
-import { Button, Card, CardHead, Field, Filters, HBar, Input, KpiGrid, MobileList, Modal, PageHeader, Pill, SmallButton, Table, Two, ViewTabs, type Vista } from "@/components/ui";
+import { Button, Field, Filters, Input, MobileList, Modal, PageHeader, Pill, SmallButton, Table, Two, ViewTabs, type Vista } from "@/components/ui";
 import { Confirmar } from "@/components/forms";
+import { RelatorioCompras } from "@/components/relatorios";
 import { useAcoes, useDB } from "@/lib/store";
-import { addMeses, brl, fmtData, hoje, numStr, parseNum } from "@/lib/format";
+import { brl, fmtData, hoje, numStr, parseNum } from "@/lib/format";
 import { bate, compraTone, numeroFmt, resumoItensCompra, situacaoCompra, valorCompra, type SituacaoCompra } from "@/lib/regras";
 import type { Compra } from "@/lib/types";
 
@@ -189,43 +190,6 @@ function ReceberModal({ compraId, onClose }: { compraId: string; onClose: () => 
       >
         A conta a pagar desta compra também será excluída.
       </Confirmar>
-    </>
-  );
-}
-
-function RelatorioCompras() {
-  const db = useDB();
-  const T = hoje();
-  const inicio = addMeses(T, -6);
-  const periodo = db.compras.filter((c) => c.data >= inicio);
-  const desp = db.despesas.filter((d) => d.categoria === "Material" && d.vencimento >= inicio);
-  const total = desp.reduce((s, d) => s + d.valor, 0);
-  const porForn = new Map<string, number>();
-  periodo.forEach((c) => {
-    const n = db.fornecedores.find((f) => f.id === c.fornecedorId)?.nome ?? "—";
-    porForn.set(n, (porForn.get(n) ?? 0) + valorCompra(c));
-  });
-  const ord = [...porForn.entries()].sort((a, b) => b[1] - a[1]);
-  const maxF = Math.max(1, ...ord.map(([, v]) => v));
-  const pendentes = db.compras.filter((c) => situacaoCompra(c) !== "Recebida");
-  const atrasadas = pendentes.filter((c) => c.previsao < T);
-  return (
-    <>
-      <KpiGrid
-        items={[
-          { label: "Gasto com material", value: brl(total), note: "Últimos 6 meses" },
-          { label: "Compras registradas", value: String(periodo.length), note: "Últimos 6 meses" },
-          { label: "Aguardando entrega", value: String(pendentes.length), note: brl(pendentes.reduce((s, c) => s + valorCompra(c), 0)) },
-          { label: "Entregas atrasadas", value: String(atrasadas.length), note: atrasadas.length ? "Cobrar o fornecedor" : "Nenhuma", alert: atrasadas.length > 0 },
-        ]}
-      />
-      <Card className="flex flex-col gap-4">
-        <CardHead title="Por fornecedor" sub="Compras registradas no sistema, últimos 6 meses" />
-        {ord.length === 0 && <p className="text-sm text-muted">Nenhuma compra no período.</p>}
-        {ord.map(([f, v]) => (
-          <HBar key={f} label={f} value={v} max={maxF} text={brl(v)} color="var(--ink)" />
-        ))}
-      </Card>
     </>
   );
 }

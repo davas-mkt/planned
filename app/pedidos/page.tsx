@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, CardHead, Colunas, Filters, HBar, KpiGrid, MobileList, PageHeader, Pill, Table, Two, ViewTabs, type Vista } from "@/components/ui";
+import { Button, Filters, MobileList, PageHeader, Pill, Table, Two, ViewTabs, type Vista } from "@/components/ui";
+import { RelatorioPedidos } from "@/components/relatorios";
 import { useDB } from "@/lib/store";
-import { addMeses, brl, diffDias, fmtDiaSemana, hoje, MESES_CURTOS, mesDe, plural } from "@/lib/format";
+import { brl, fmtDiaSemana, hoje, plural } from "@/lib/format";
 import { bate, etapaFinal, etapaTone, numeroFmt, pedidoAberto, pedidoAtrasado, recebidoDoPedido, textoEntrega } from "@/lib/regras";
 
 export default function Pedidos() {
@@ -90,45 +91,6 @@ export default function Pedidos() {
           />
         </>
       )}
-    </>
-  );
-}
-
-function RelatorioPedidos() {
-  const db = useDB();
-  const cfg = db.config;
-  const T = hoje();
-  const inicio = `${mesDe(addMeses(`${mesDe(T)}-01`, -5))}-01`;
-  const entregues = db.pedidos.filter((p) => p.entregueEm && p.entregueEm >= inicio);
-  const comAtraso = entregues.filter((p) => p.entregueEm! > p.entrega);
-  const tempoMedio = entregues.length ? Math.round(entregues.reduce((s, p) => s + diffDias(p.criadoEm, p.entregueEm!), 0) / entregues.length) : 0;
-  const abertos = db.pedidos.filter((p) => pedidoAberto(p, cfg));
-  const porEtapa = cfg.etapas.slice(0, -1).map((e) => [e, abertos.filter((p) => p.etapa === e).length] as const);
-  const maxEtapa = Math.max(1, ...porEtapa.map(([, n]) => n));
-  const meses = Array.from({ length: 6 }, (_, i) => mesDe(addMeses(`${mesDe(T)}-01`, i - 5)));
-  const porMes = meses.map((m) => ({ label: MESES_CURTOS[Number(m.slice(5)) - 1], valor: entregues.filter((p) => mesDe(p.entregueEm!) === m).length, parcial: m === mesDe(T) }));
-  return (
-    <>
-      <KpiGrid
-        items={[
-          { label: "Em andamento", value: String(abertos.length), note: brl(abertos.reduce((s, p) => s + p.valor, 0)) },
-          { label: "Entregues (6 meses)", value: String(entregues.length), note: brl(entregues.reduce((s, p) => s + p.valor, 0)) },
-          { label: "Tempo médio", value: `${tempoMedio} dias`, note: "Da aprovação à entrega" },
-          { label: "Entregues com atraso", value: String(comAtraso.length), note: entregues.length ? `${Math.round((comAtraso.length / entregues.length) * 100)}% das entregas` : "—", alert: comAtraso.length > 0 },
-        ]}
-      />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card className="flex flex-col gap-4">
-          <CardHead title="Pedidos por etapa" sub="Situação hoje" />
-          {porEtapa.map(([e, n]) => (
-            <HBar key={e} label={e} value={n} max={maxEtapa} text={String(n)} color={etapaTone(e, cfg) === "green" ? "var(--green)" : "var(--accent)"} />
-          ))}
-        </Card>
-        <Card>
-          <CardHead title="Entregas por mês" sub="Quantidade de pedidos entregues" />
-          <Colunas dados={porMes} fmt={(n) => String(n)} />
-        </Card>
-      </div>
     </>
   );
 }

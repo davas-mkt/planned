@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { MessageCircle } from "lucide-react";
-import { Button, Card, CardHead, Colunas, Field, Filters, HBar, IconButton, KpiGrid, MobileList, Modal, PageHeader, Pill, Select, SmallButton, Table, Two, ViewTabs, type Vista } from "@/components/ui";
+import { Button, Field, Filters, IconButton, KpiGrid, MobileList, Modal, PageHeader, Pill, Select, SmallButton, Table, Two, ViewTabs, type Vista } from "@/components/ui";
 import { PagamentoModal } from "@/components/forms";
+import { RelatorioRecebimentos } from "@/components/relatorios";
 import { useDB } from "@/lib/store";
-import { addMeses, brl, fmtData, hoje, linkWhatsApp, MESES_CURTOS, mesDe, plural } from "@/lib/format";
+import { brl, fmtData, hoje, linkWhatsApp, mesDe, plural } from "@/lib/format";
 import { bate, dataPrevistaParcela, numeroFmt, parcelaTone, situacaoParcela } from "@/lib/regras";
 import { textoWhatsAppCobranca } from "@/lib/textos";
 import type { Parcela } from "@/lib/types";
@@ -43,6 +44,7 @@ export default function Recebimentos() {
     <>
       <PageHeader back title="Recebimentos" sub="Sinais, parcelas e pagamentos finais" actions={<Button onClick={() => setEscolher(true)}>Registrar pagamento</Button>} />
       <ViewTabs value={vista} onChange={setVista} />
+      {vista === "Lista" && (
       <KpiGrid
         items={[
           { label: "Recebido neste mês", value: brl(soma(recebidoMes)), note: plural(recebidoMes.length, "pagamento", "pagamentos"), positive: true },
@@ -51,6 +53,7 @@ export default function Recebimentos() {
           { label: "Previsto até o fim do mês", value: brl(soma(previsto)), note: "Por vencimento ou entrega" },
         ]}
       />
+      )}
       {vista === "Relatório" ? (
         <RelatorioRecebimentos />
       ) : (
@@ -167,35 +170,5 @@ function EscolherParcela({ onClose, onEscolher }: { onClose: () => void; onEscol
         </Field>
       )}
     </Modal>
-  );
-}
-
-function RelatorioRecebimentos() {
-  const db = useDB();
-  const T = hoje();
-  const meses = Array.from({ length: 6 }, (_, i) => mesDe(addMeses(`${mesDe(T)}-01`, i - 5)));
-  const recebidas = db.parcelas.filter((x) => x.recebidoEm && x.recebidoEm >= `${meses[0]}-01`);
-  const porMes = meses.map((m) => ({
-    label: MESES_CURTOS[Number(m.slice(5)) - 1],
-    valor: recebidas.filter((x) => mesDe(x.recebidoEm!) === m).reduce((s, x) => s + x.valor, 0),
-    parcial: m === mesDe(T),
-  }));
-  const formas = new Map<string, number>();
-  recebidas.forEach((x) => formas.set(x.forma, (formas.get(x.forma) ?? 0) + x.valor));
-  const ord = [...formas.entries()].sort((a, b) => b[1] - a[1]);
-  const total = recebidas.reduce((s, x) => s + x.valor, 0);
-  return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <Card>
-        <CardHead title="Recebido por mês" sub="Últimos 6 meses" />
-        <Colunas dados={porMes} fmt={(v) => (v >= 1000 ? `${String(Math.round(v / 100) / 10).replace(".", ",")} mil` : brl(v))} />
-      </Card>
-      <Card className="flex flex-col gap-4">
-        <CardHead title="Por forma de pagamento" sub={`${brl(total)} no período`} />
-        {ord.map(([f, v]) => (
-          <HBar key={f} label={f} value={v} max={total} text={brl(v)} color="var(--ink)" />
-        ))}
-      </Card>
-    </div>
   );
 }

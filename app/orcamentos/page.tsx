@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { FileDown, MessageCircle } from "lucide-react";
-import { Button, Card, CardHead, Colunas, Filters, HBar, IconButton, KpiGrid, MobileList, PageHeader, Pill, Table, Two, ViewTabs, type Vista } from "@/components/ui";
+import { Button, Filters, IconButton, KpiGrid, MobileList, PageHeader, Pill, Table, Two, ViewTabs, type Vista } from "@/components/ui";
+import { RelatorioOrcamentos } from "@/components/relatorios";
 import { useDB } from "@/lib/store";
-import { addMeses, brl, fmtData, haQuanto, hoje, MESES_CURTOS, mesDe, pct, plural } from "@/lib/format";
+import { addMeses, brl, fmtData, haQuanto, hoje, mesDe, pct, plural } from "@/lib/format";
 import { bate, custoOrcamento, margem, numeroFmt, orcamentoTone, orcamentoVencendo, validadeOrcamento } from "@/lib/regras";
 import { textoWhatsAppOrcamento } from "@/lib/textos";
 import { linkWhatsApp } from "@/lib/format";
@@ -37,7 +38,7 @@ export default function Orcamentos() {
     <>
       <PageHeader title="Orçamentos" sub={`${plural(doMes, "orçamento", "orçamentos")} neste mês`} actions={<Button href="/orcamentos/novo">Novo orçamento</Button>} />
       <ViewTabs value={vista} onChange={setVista} />
-      <div className={vista === "Lista" ? "hidden md:block" : ""}>
+      <div className={vista === "Lista" ? "hidden md:block" : "hidden"}>
         <KpiGrid
           items={[
             { label: "Aguardando resposta", value: String(enviados.length), note: `${brl(enviados.reduce((s, o) => s + o.valor, 0))} em aberto` },
@@ -105,47 +106,5 @@ export default function Orcamentos() {
         </>
       )}
     </>
-  );
-}
-
-function RelatorioOrcamentos() {
-  const db = useDB();
-  const T = hoje();
-  const meses = Array.from({ length: 6 }, (_, i) => mesDe(addMeses(`${mesDe(T)}-01`, i - 5)));
-  const aprovados = db.orcamentos.filter((o) => o.situacao === "Aprovado" && o.respondidoEm);
-  const porMes = meses.map((m) => ({
-    label: MESES_CURTOS[Number(m.slice(5)) - 1],
-    valor: aprovados.filter((o) => mesDe(o.respondidoEm!) === m).reduce((s, o) => s + o.valor, 0),
-    parcial: m === mesDe(T),
-  }));
-  const periodo = db.orcamentos.filter((o) => o.enviadoEm && o.enviadoEm >= `${meses[0]}-01`);
-  const n = (s: string) => periodo.filter((o) => o.situacao === s).length;
-  const motivos = new Map<string, number>();
-  periodo.filter((o) => o.motivoRecusa).forEach((o) => motivos.set(o.motivoRecusa!, (motivos.get(o.motivoRecusa!) ?? 0) + 1));
-  const motivosOrd = [...motivos.entries()].sort((a, b) => b[1] - a[1]);
-  const total = periodo.length;
-  return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <Card>
-        <CardHead title="Valor aprovado por mês" sub="Últimos 6 meses" />
-        <Colunas dados={porMes} fmt={(v) => (v >= 1000 ? `${Math.round(v / 100) / 10}`.replace(".", ",") + " mil" : brl(v))} />
-      </Card>
-      <Card className="flex flex-col gap-4">
-        <CardHead title="Respostas" sub={`${total} enviados nos últimos 6 meses`} />
-        <HBar label="Aprovados" value={n("Aprovado")} max={total} text={String(n("Aprovado"))} color="var(--green)" />
-        <HBar label="Recusados" value={n("Recusado")} max={total} text={String(n("Recusado"))} color="var(--red)" />
-        <HBar label="Sem resposta" value={n("Enviado")} max={total} text={String(n("Enviado"))} color="var(--subtle)" />
-        <div className="border-t border-line pt-4">
-          <p className="pb-2 text-[13px] text-muted">Motivos de recusa</p>
-          {motivosOrd.length === 0 && <p className="text-sm text-muted">Nenhuma recusa no período.</p>}
-          {motivosOrd.map(([m, q]) => (
-            <div key={m} className="flex py-1 text-[15px]">
-              <span className="flex-1">{m}</span>
-              <span className="font-medium">{q}</span>
-            </div>
-          ))}
-        </div>
-      </Card>
-    </div>
   );
 }

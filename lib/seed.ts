@@ -152,6 +152,9 @@ export function criarSeed(): DB {
   orc({ numero: 137, clienteId: "c11", titulo: "Rack e painel de TV", valor: 3600, situacao: "Recusado", criadoEm: d(-26), enviadoEm: d(-24), respondidoEm: d(-20), motivoRecusa: "Preço acima do esperado" }, 0.39);
   orc({ numero: 136, clienteId: "c12", titulo: "Closet em L", valor: 9800, situacao: "Rascunho", criadoEm: d(-1), descricao: "Closet em L com cabideiros, gaveteiro e sapateira." }, 0.36);
 
+  const historicoAgenda: Compromisso[] = [];
+  const horario = () => escolhe(["08:00", "09:30", "10:00", "14:00", "15:30", "16:00"]);
+
   /* ---------- Histórico de 6 meses ---------- */
   const movimentacoes: Movimentacao[] = [];
   const despesas: Despesa[] = [];
@@ -178,6 +181,9 @@ export function criarSeed(): DB {
       if (entregue >= T) continue;
       const pid = id("ph");
       const o = orc({ numero: numOrc--, clienteId: cid, titulo, valor, situacao: "Aprovado", criadoEm: addDias(criado, -8), enviadoEm: addDias(criado, -7), respondidoEm: criado, pedidoId: pid }, m);
+      // Medição antes do orçamento e instalação no dia da entrega (na maioria dos pedidos)
+      historicoAgenda.push({ id: id("a"), tipo: "Medição", data: addDias(criado, -10), hora: horario(), titulo: titulo, clienteId: cid, endereco: "", obs: "" });
+      if (rand() < 0.6) historicoAgenda.push({ id: id("a"), tipo: "Instalação", data: entregue, hora: horario(), titulo, clienteId: cid, pedidoId: pid, endereco: "", obs: "" });
       pedidos.push({ id: pid, numero: numPed--, clienteId: cid, orcamentoId: o.id, titulo, descricao: "", valor, custoPrevisto: valor * (1 - m), etapa: "Entregue", criadoEm: criado, entrega, entregueEm: entregue, obs: "" });
       const forma = escolhe(["Pix", "Pix", "Pix", "Transferência", "Cartão", "Dinheiro"]);
       parcelas.push({ id: id("x"), pedidoId: pid, descricao: "Sinal", valor: valor / 2, vencimento: criado, forma, recebidoEm: criado });
@@ -191,7 +197,10 @@ export function criarSeed(): DB {
     const nRec = entre(1, 3);
     for (let j = 0; j < nRec; j++) {
       const enviado = addDias(base, entre(0, 25));
-      orc({ numero: numOrc--, clienteId: `ch${entre(0, nomesHist.length - 1)}`, titulo: escolhe(titulosHist), valor: entre(20, 120) * 100, situacao: "Recusado", criadoEm: addDias(enviado, -1), enviadoEm: enviado, respondidoEm: addDias(enviado, entre(2, 8)), motivoRecusa: escolhe(["Preço acima do esperado", "Preço acima do esperado", "Prazo de entrega", "Fechou com outra marcenaria", "Desistiu do móvel"]) }, 0.38);
+      const cidR = `ch${entre(0, nomesHist.length - 1)}`;
+      const tituloR = escolhe(titulosHist);
+      historicoAgenda.push({ id: id("a"), tipo: rand() < 0.5 ? "Medição" : "Visita", data: addDias(enviado, -3), hora: horario(), titulo: tituloR, clienteId: cidR, endereco: "", obs: "" });
+      orc({ numero: numOrc--, clienteId: cidR, titulo: tituloR, valor: entre(20, 120) * 100, situacao: "Recusado", criadoEm: addDias(enviado, -1), enviadoEm: enviado, respondidoEm: addDias(enviado, entre(2, 8)), motivoRecusa: escolhe(["Preço acima do esperado", "Preço acima do esperado", "Prazo de entrega", "Fechou com outra marcenaria", "Desistiu do móvel"]) }, 0.38);
     }
     // Despesas fixas do mês
     const mes = (dia: number) => addDias(base, dia - 1);
@@ -271,6 +280,8 @@ export function criarSeed(): DB {
     { id: "a4", tipo: "Instalação", data: d(2), hora: "08:00", titulo: "Balcão de recepção", clienteId: "c3", pedidoId: "p94", endereco: "Av. João Pinheiro, 1020", obs: "" },
     { id: "a5", tipo: "Medição", data: d(2), hora: "15:00", titulo: "Cozinha", clienteId: "c5", endereco: "", obs: "" },
   ];
+
+  compromissos.push(...historicoAgenda.filter((c) => c.data < d(-1)));
 
   return {
     versao: VERSAO_DB,

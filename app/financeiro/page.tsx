@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button, Card, CardHead, Filters, HBar, KpiGrid, MobileList, PageHeader, SmallButton, Table, Two, ViewTabs, type Vista } from "@/components/ui";
+import { Button, Filters, KpiGrid, MobileList, PageHeader, SmallButton, Table, Two, ViewTabs, type Vista } from "@/components/ui";
 import { DespesaModal } from "@/components/forms";
+import { RelatorioFinanceiro } from "@/components/relatorios";
 import { useAcoes, useDB } from "@/lib/store";
-import { addDias, addMeses, brl, fmtData, fmtMes, hoje, MESES_CURTOS, mesDe } from "@/lib/format";
+import { addDias, addMeses, brl, fmtData, fmtMes, hoje, mesDe } from "@/lib/format";
 import { bate, numeroFmt } from "@/lib/regras";
 import type { Despesa } from "@/lib/types";
 
@@ -79,6 +80,7 @@ export default function Financeiro() {
         }
       />
       <ViewTabs value={vista} onChange={setVista} />
+      {vista === "Lista" && (
       <KpiGrid
         items={[
           { label: "Entradas", value: brl(totE), note: atual ? `Até hoje, ${fmtData(T)}` : fmtMes(mes), positive: true },
@@ -92,8 +94,9 @@ export default function Financeiro() {
           },
         ]}
       />
+      )}
       {vista === "Relatório" ? (
-        <RelatorioFinanceiro mes={mes} />
+        <RelatorioFinanceiro meses={6} ate={mes} />
       ) : (
         <>
           <Filters chips={FILTROS.map((f) => [f, f === "A pagar" ? aPagar.length : null])} value={filtro} onChange={setFiltro} search="Buscar lançamento" busca={busca} onBusca={setBusca} />
@@ -142,53 +145,5 @@ export default function Financeiro() {
       )}
       {modal && <DespesaModal despesa={modal.d} onClose={() => setModal(null)} />}
     </>
-  );
-}
-
-function RelatorioFinanceiro({ mes }: { mes: string }) {
-  const db = useDB();
-  const pagas = db.despesas.filter((d) => d.pagoEm && mesDe(d.pagoEm) === mes);
-  const total = pagas.reduce((s, d) => s + d.valor, 0);
-  const porCat = new Map<string, number>();
-  pagas.forEach((d) => porCat.set(d.categoria, (porCat.get(d.categoria) ?? 0) + d.valor));
-  const ord = [...porCat.entries()].sort((a, b) => b[1] - a[1]);
-  const meses = Array.from({ length: 6 }, (_, i) => mesDe(addMeses(`${mes}-01`, i - 5)));
-  const linhas = meses.map((m) => {
-    const e = db.parcelas.filter((x) => x.recebidoEm && mesDe(x.recebidoEm) === m).reduce((s, x) => s + x.valor, 0);
-    const s = db.despesas.filter((d) => d.pagoEm && mesDe(d.pagoEm) === m).reduce((t, d) => t + d.valor, 0);
-    return { m, e, s };
-  });
-  const max = Math.max(1, ...linhas.flatMap((l) => [l.e, l.s]));
-  return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <Card className="flex flex-col gap-4">
-        <CardHead title="Despesas por categoria" sub={`${fmtMes(mes)} · ${brl(total)}`} />
-        {ord.length === 0 && <p className="text-sm text-muted">Nenhuma despesa paga neste mês.</p>}
-        {ord.map(([c, v]) => (
-          <HBar key={c} label={c} value={v} max={total} text={brl(v)} color="var(--ink)" />
-        ))}
-      </Card>
-      <Card>
-        <CardHead title="Entradas e despesas" sub="Últimos 6 meses" />
-        <div className="flex items-center gap-4 pb-3 text-[13px] text-muted">
-          <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-green" /> Entradas
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-ink" /> Despesas
-          </span>
-        </div>
-        {linhas.map((l) => (
-          <div key={l.m} className="flex items-center gap-3 border-t border-line py-2.5">
-            <span className="w-9 text-sm text-muted">{MESES_CURTOS[Number(l.m.slice(5)) - 1]}</span>
-            <div className="flex flex-1 flex-col gap-1">
-              <div className="h-2 rounded bg-green" style={{ width: `${Math.max(1, (l.e / max) * 100)}%` }} />
-              <div className="h-2 rounded bg-ink" style={{ width: `${Math.max(1, (l.s / max) * 100)}%` }} />
-            </div>
-            <span className={`w-[96px] text-right text-sm font-medium ${l.e - l.s >= 0 ? "text-green" : "text-red"}`}>{brl(l.e - l.s)}</span>
-          </div>
-        ))}
-      </Card>
-    </div>
   );
 }

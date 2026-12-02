@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, Plus, Search, X, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronLeft, Plus, Search, X, type LucideIcon } from "lucide-react";
 import type { Tone } from "@/lib/types";
 
 /* ---------- Básicos ---------- */
@@ -370,14 +370,20 @@ export function HBar({ label, value, max, text, color }: { label: string; value:
   );
 }
 
-/** Gráfico de colunas simples. */
+/** Gráfico de colunas simples. Com muitas colunas, mostra só alguns rótulos
+ *  e o valor fica no toque/mouse, para nada se sobrepor. */
 export function Colunas({ dados, destaque, fmt }: { dados: { label: string; valor: number; parcial?: boolean }[]; destaque?: string; fmt: (n: number) => string }) {
   const max = Math.max(1, ...dados.map((d) => d.valor));
+  const n = dados.length;
+  const passoCel = Math.ceil(n / 6);
+  const passoPc = Math.ceil(n / 12);
+  const valorCel = n <= 6 ? "inline" : "hidden";
+  const valorPc = n <= 12 ? "md:inline" : "md:hidden";
   return (
-    <div className="flex items-end gap-3 pt-3 md:gap-[18px]" role="img" aria-label={dados.map((d) => `${d.label}: ${fmt(d.valor)}`).join(", ")}>
-      {dados.map((d) => (
-        <div key={d.label} className="flex flex-1 flex-col items-center gap-2">
-          <span className={`text-[11px] font-medium md:text-xs ${d.parcial ? "text-muted" : ""}`}>{fmt(d.valor)}</span>
+    <div className={`flex items-end pt-3 ${n > 12 ? "gap-1 md:gap-1.5" : "gap-3 md:gap-[18px]"}`} role="img" aria-label={dados.map((d) => `${d.label}: ${fmt(d.valor)}`).join(", ")}>
+      {dados.map((d, i) => (
+        <div key={`${d.label}-${i}`} title={`${d.label}: ${fmt(d.valor)}`} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+          <span className={`${valorCel} ${valorPc} text-center text-[11px] font-medium md:text-xs ${d.parcial ? "text-muted" : ""}`}>{fmt(d.valor)}</span>
           <div
             className="w-full rounded-t"
             style={{
@@ -385,7 +391,7 @@ export function Colunas({ dados, destaque, fmt }: { dados: { label: string; valo
               background: d.parcial ? "var(--line)" : d.label === destaque ? "var(--accent)" : "var(--ink)",
             }}
           />
-          <span className="text-xs text-muted md:text-[13px]">{d.label}</span>
+          <span className={`text-xs whitespace-nowrap text-muted md:text-[13px] ${i % passoCel ? "invisible" : ""} ${i % passoPc ? "md:invisible" : "md:visible"}`}>{d.label}</span>
         </div>
       ))}
     </div>
@@ -414,18 +420,23 @@ export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
   return <textarea rows={3} {...props} className={`${inputCls} resize-y ${props.className ?? ""}`} />;
 }
 
-export function Select({ options, ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { options: (string | { value: string; label: string })[] }) {
+/** Seleção com seta própria: a seta nativa do navegador fica desalinhada.
+ *  `className` vai para o invólucro (largura, colunas do grid). */
+export function Select({ options, className = "", ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { options: (string | { value: string; label: string })[] }) {
   return (
-    <select {...props} className={`${inputCls} ${props.className ?? ""}`}>
-      {options.map((o) => {
-        const { value, label } = typeof o === "string" ? { value: o, label: o } : o;
-        return (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        );
-      })}
-    </select>
+    <div className={`relative w-full min-w-0 ${className}`}>
+      <select {...props} className={`${inputCls} cursor-pointer appearance-none truncate pr-9`}>
+        {options.map((o) => {
+          const { value, label } = typeof o === "string" ? { value: o, label: o } : o;
+          return (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          );
+        })}
+      </select>
+      <ChevronDown size={16} strokeWidth={1.9} aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" />
+    </div>
   );
 }
 
