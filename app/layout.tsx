@@ -3,6 +3,7 @@ import { ThemeProvider } from "next-themes";
 import { Sidebar } from "@/components/Sidebar";
 import { BottomNav } from "@/components/BottomNav";
 import { Pronto, StoreProvider } from "@/lib/store";
+import { AvisoErroSalvar } from "@/components/Conta";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </main>
             </div>
             <BottomNav />
+            <AvisoErroSalvar />
           </StoreProvider>
         </ThemeProvider>
       </body>

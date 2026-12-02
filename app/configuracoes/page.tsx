@@ -5,7 +5,8 @@ import { ArrowDown, ArrowUp, Check, Plus, RotateCcw, Trash2, Upload } from "luci
 import { Button, Card, CardHead, Field, IconButton, Input, LinkButton, PageHeader, Pill, Textarea, Toggle } from "@/components/ui";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Confirmar } from "@/components/forms";
-import { useAcoes, useDB } from "@/lib/store";
+import { useAcoes, useConta, useDB } from "@/lib/store";
+import { CartaoConta } from "@/components/Conta";
 import { parseNum } from "@/lib/format";
 import type { Config } from "@/lib/types";
 
@@ -31,6 +32,7 @@ function lerLogo(file: File): Promise<string> {
 export default function Configuracoes() {
   const db = useDB();
   const acoes = useAcoes();
+  const { modo, usuario } = useConta();
   const [f, setF] = useState<Config>(db.config);
   const [num, setNum] = useState({ validade: String(db.config.validadeDias), prazo: String(db.config.prazoDias), margem: String(db.config.margemPadrao), sinal: String(db.config.sinalPadrao) });
   const [salvo, setSalvo] = useState(false);
@@ -159,12 +161,16 @@ export default function Configuracoes() {
             </Field>
           </Card>
 
-          <Card className="flex flex-col gap-3">
-            <CardHead title="Dados de exemplo" sub="Tudo fica salvo neste navegador até o banco de dados entrar" />
-            <Button variant="danger" icon={RotateCcw} onClick={() => setResetar(true)}>
-              Restaurar dados de exemplo
-            </Button>
-          </Card>
+          {modo === "local" ? (
+            <Card className="flex flex-col gap-3">
+              <CardHead title="Dados de exemplo" sub="Modo de teste: tudo fica salvo neste navegador" />
+              <Button variant="danger" icon={RotateCcw} onClick={() => setResetar(true)}>
+                Restaurar dados de exemplo
+              </Button>
+            </Card>
+          ) : (
+            <CartaoConta />
+          )}
         </div>
 
         <div className="flex flex-col gap-4">
@@ -251,11 +257,13 @@ export default function Configuracoes() {
               <div className="flex size-9 items-center justify-center rounded-full bg-gray-soft text-[15px] font-medium">{f.nome[0] ?? "P"}</div>
               <div className="flex-1">
                 <div className="text-[15px] font-medium">Proprietário</div>
-                <div className="text-[13px] text-muted">{f.email || "E-mail de acesso"}</div>
+                <div className="text-[13px] text-muted">{usuario || f.email || "E-mail de acesso"}</div>
               </div>
               <Pill tone="gray">Administrador</Pill>
             </div>
-            <p className="pt-3 text-xs text-subtle">Login e convites entram junto com o banco de dados.</p>
+            <p className="pt-3 text-xs text-subtle">
+              {modo === "nuvem" ? "Para dar acesso a outra pessoa, crie o login dela no Supabase, em Authentication." : "Login e convites entram junto com o banco de dados."}
+            </p>
           </Card>
         </div>
       </div>

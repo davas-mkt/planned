@@ -322,21 +322,30 @@ export function MobileList({ rows, alwaysShow = false, empty = "Nada por aqui ai
       {rows.length === 0 && <div className="px-4 py-6 text-center text-sm text-muted">{empty}</div>}
       {rows.map((r, i) => {
         const cls = `flex items-center gap-3 px-4 py-3 text-left ${i ? "border-t border-line" : ""} ${r.href || r.onClick ? "hover:bg-surface-muted" : ""}`;
+        // Com href, o título vira um link esticado sobre a linha toda; os botões à direita
+        // ficam por cima dele (link dentro de link não é permitido no HTML).
+        const titulo = r.href ? (
+          <Link href={r.href} className="after:absolute after:inset-0">
+            {r.a}
+          </Link>
+        ) : (
+          r.a
+        );
         const inner = (
           <>
             <div className="min-w-0 flex-1">
-              <div className="text-[15px] font-medium">{r.a}</div>
+              <div className="text-[15px] font-medium">{titulo}</div>
               <div className="text-[13px] text-muted">{r.b}</div>
               {r.extra}
             </div>
-            {r.right && <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">{r.right}</div>}
+            {r.right && <div className="relative z-10 flex shrink-0 flex-col items-end gap-1.5 text-right">{r.right}</div>}
           </>
         );
         if (r.href)
           return (
-            <Link key={i} href={r.href} className={cls}>
+            <div key={i} className={`${cls} relative`}>
               {inner}
-            </Link>
+            </div>
           );
         if (r.onClick)
           return (

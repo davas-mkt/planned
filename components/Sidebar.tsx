@@ -6,6 +6,7 @@ import { navGestao, navPrincipal, navRodape, isActive, type NavItem } from "@/li
 import { ThemeToggle } from "./ThemeToggle";
 import { useBadges } from "./useBadges";
 import { useDBTalvez } from "@/lib/store";
+import { StatusSalvo } from "./Conta";
 
 function Item({ item, active, badge }: { item: NavItem; active: boolean; badge?: number }) {
   const Icon = item.icon;
@@ -51,7 +52,8 @@ export function Sidebar() {
           <Item key={i.href} item={i} active={isActive(pathname, i.href)} badge={badges[i.href]} />
         ))}
         <div className="flex-1" />
-        <div className="pb-3">
+        <div className="flex flex-col gap-3 pb-3">
+          <StatusSalvo />
           <ThemeToggle variant="side" />
         </div>
         {navRodape.map((i) => (

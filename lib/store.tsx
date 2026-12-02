@@ -1,33 +1,53 @@
 "use client";
 
-// Camada de dados do esboço: tudo fica salvo no navegador (localStorage).
-// Quando o Supabase entrar, as telas continuam usando useDB() e useAcoes();
-// só a implementação daqui muda.
+// Camada de dados. As telas usam só useDB() e useAcoes().
+// Sem .env.local: modo local, tudo salvo no navegador (localStorage), com dados de exemplo.
+// Com as chaves do Supabase: login, dados no banco e gravação automática do que mudou.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Cliente, Compra, Compromisso, Config, DB, Despesa, Fornecedor, Material, Movimentacao, Orcamento, Parcela, Pedido, TipoMov } from "./types";
 import { criarSeed, VERSAO_DB } from "./seed";
 import { hoje, uid } from "./format";
 import { etapaFinal, gerarParcelas, numeroFmt, proximoNumero, valorCompra, type PlanoPagamento } from "./regras";
+import { carregar, dbVazio, diferencas, gravar, nuvemAtiva, supabase, temMudanca } from "./nuvem";
+import { BancoVazio, ErroCarregar, Login } from "@/components/Login";
 
 const CHAVE = "planned:db";
 
-type Ctx = { db: DB | null; update: (fn: (db: DB) => DB) => void; resetar: () => void };
+export type StatusSync = "salvo" | "salvando" | "erro";
+type Ctx = {
+  db: DB | null;
+  update: (fn: (db: DB) => DB) => void;
+  resetar: () => void;
+  modo: "local" | "nuvem";
+  status: StatusSync;
+  usuario: string | null;
+  sair: () => void;
+  tentarDeNovo: () => void;
+};
 const StoreCtx = createContext<Ctx | null>(null);
 
+function lerLocal(): DB | null {
+  try {
+    const raw = localStorage.getItem(CHAVE);
+    const lido = raw ? (JSON.parse(raw) as DB) : null;
+    return lido && lido.versao === VERSAO_DB ? lido : null;
+  } catch {
+    return null; // dado corrompido: volta ao exemplo
+  }
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
+  return nuvemAtiva ? <ProviderNuvem>{children}</ProviderNuvem> : <ProviderLocal>{children}</ProviderLocal>;
+}
+
+/* ---------- Modo local: tudo no navegador ---------- */
+
+function ProviderLocal({ children }: { children: ReactNode }) {
   const [db, setDb] = useState<DB | null>(null);
 
   useEffect(() => {
-    let inicial: DB | null = null;
-    try {
-      const raw = localStorage.getItem(CHAVE);
-      const lido = raw ? (JSON.parse(raw) as DB) : null;
-      if (lido && lido.versao === VERSAO_DB) inicial = lido;
-    } catch {
-      /* dado corrompido: volta ao exemplo */
-    }
-    setDb(inicial ?? criarSeed());
+    setDb(lerLocal() ?? criarSeed());
   }, []);
 
   useEffect(() => {
@@ -36,7 +56,151 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback((fn: (db: DB) => DB) => setDb((d) => (d ? fn(d) : d)), []);
   const resetar = useCallback(() => setDb(criarSeed()), []);
-  const value = useMemo(() => ({ db, update, resetar }), [db, update, resetar]);
+  const value = useMemo<Ctx>(
+    () => ({ db, update, resetar, modo: "local", status: "salvo", usuario: null, sair: () => {}, tentarDeNovo: () => {} }),
+    [db, update, resetar],
+  );
+  return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
+}
+
+/* ---------- Modo nuvem: Supabase com login ---------- */
+
+type Fase = "verificando" | "login" | "carregando" | "vazio" | "erro" | "pronto";
+
+function ProviderNuvem({ children }: { children: ReactNode }) {
+  const [fase, setFase] = useState<Fase>("verificando");
+  const [usuario, setUsuario] = useState<string | null>(null);
+  const [db, setDb] = useState<DB | null>(null);
+  const [status, setStatus] = useState<StatusSync>("salvo");
+
+  // Último estado confirmado no banco. Cada gravação manda só a diferença para ele.
+  const base = useRef<DB | null>(null);
+  const atual = useRef<DB | null>(null);
+  const gravando = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  atual.current = db;
+
+  const abrir = useCallback(async () => {
+    setFase("carregando");
+    try {
+      const r = await carregar();
+      base.current = r.db;
+      setDb(r.db);
+      setFase(r.vazio ? "vazio" : "pronto");
+    } catch (e) {
+      console.error(e);
+      setFase("erro");
+    }
+  }, []);
+
+  // Sessão: entra direto se já fez login neste aparelho.
+  useEffect(() => {
+    const sb = supabase();
+    sb.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        setUsuario(data.session.user.email ?? "");
+        abrir();
+      } else setFase("login");
+    });
+    const { data } = sb.auth.onAuthStateChange((ev, sessao) => {
+      if (ev === "SIGNED_OUT") {
+        setUsuario(null);
+        setDb(null);
+        base.current = null;
+        setFase("login");
+      } else if (ev === "SIGNED_IN" && sessao) {
+        setUsuario(sessao.user.email ?? "");
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [abrir]);
+
+  const descarregar = useCallback(async () => {
+    if (gravando.current || !base.current || !atual.current) return;
+    const alvo = atual.current;
+    const m = diferencas(base.current, alvo);
+    if (!temMudanca(m)) {
+      setStatus("salvo");
+      return;
+    }
+    gravando.current = true;
+    setStatus("salvando");
+    try {
+      await gravar(m);
+      base.current = alvo;
+      gravando.current = false;
+      // Se mudou algo enquanto gravava, grava de novo.
+      if (atual.current !== alvo) descarregar();
+      else setStatus("salvo");
+    } catch (e) {
+      console.error(e);
+      gravando.current = false;
+      setStatus("erro");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (fase !== "pronto" || !db || db === base.current) return;
+    setStatus("salvando");
+    clearTimeout(timer.current);
+    timer.current = setTimeout(descarregar, 400);
+  }, [db, fase, descarregar]);
+
+  // Volta para o app (outro aparelho pode ter mexido): recarrega se não há nada pendente.
+  useEffect(() => {
+    if (fase !== "pronto") return;
+    const aoVoltar = async () => {
+      if (document.visibilityState !== "visible" || gravando.current || atual.current !== base.current) return;
+      try {
+        const r = await carregar();
+        if (atual.current !== base.current || gravando.current) return;
+        base.current = r.db;
+        setDb(r.db);
+      } catch {
+        /* sem internet: segue com o que tem */
+      }
+    };
+    document.addEventListener("visibilitychange", aoVoltar);
+    return () => document.removeEventListener("visibilitychange", aoVoltar);
+  }, [fase]);
+
+  // Avisa antes de fechar com alteração ainda não salva.
+  useEffect(() => {
+    const aviso = (e: BeforeUnloadEvent) => {
+      if (atual.current !== base.current) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", aviso);
+    return () => window.removeEventListener("beforeunload", aviso);
+  }, []);
+
+  const update = useCallback((fn: (db: DB) => DB) => setDb((d) => (d ? fn(d) : d)), []);
+  const sair = useCallback(() => {
+    supabase().auth.signOut();
+  }, []);
+  const tentarDeNovo = useCallback(() => {
+    if (fase === "erro") abrir();
+    else descarregar();
+  }, [fase, abrir, descarregar]);
+  const value = useMemo<Ctx>(
+    () => ({ db, update, resetar: () => {}, modo: "nuvem", status, usuario, sair, tentarDeNovo }),
+    [db, update, status, usuario, sair, tentarDeNovo],
+  );
+
+  if (fase === "verificando" || fase === "carregando") return <div className="py-24 text-center text-sm text-muted">Carregando…</div>;
+  if (fase === "login") return <Login onEntrou={abrir} />;
+  if (fase === "erro") return <ErroCarregar onTentar={abrir} onSair={sair} />;
+  if (fase === "vazio")
+    return (
+      <BancoVazio
+        temLocal={Boolean(lerLocal())}
+        onEscolher={(usarLocal) => {
+          // base vazia (e sem config): a primeira gravação envia tudo, inclusive os Dados da Planned.
+          base.current = { ...dbVazio(), config: {} as Config };
+          setDb(usarLocal ? (lerLocal() ?? dbVazio()) : { ...dbVazio(), config: { ...dbVazio().config } });
+          setFase("pronto");
+        }}
+      />
+    );
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 
@@ -56,6 +220,12 @@ export function useDB(): DB {
 /** Banco ou null enquanto carrega (menu lateral, por exemplo). */
 export function useDBTalvez() {
   return useCtx().db;
+}
+
+/** Modo de armazenamento, status da gravação e conta. */
+export function useConta() {
+  const { modo, status, usuario, sair, tentarDeNovo } = useCtx();
+  return { modo, status, usuario, sair, tentarDeNovo };
 }
 
 export function Pronto({ children }: { children: ReactNode }) {

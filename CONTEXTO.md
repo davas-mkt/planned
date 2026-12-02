@@ -1,0 +1,51 @@
+# Contexto do projeto Planned (para continuar em outra conta do Claude)
+
+Anexe este arquivo numa conversa nova e peça: "Leia o CONTEXTO.md e continue o projeto Planned".
+
+## O que é
+Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono organiza tudo num caderninho e não entende muito de tecnologia, então o sistema precisa ser simples e funcionar bem no celular.
+
+## Decisões já tomadas
+- Orçamentos e Pedidos ficam em telas separadas. "Converter em pedido" leva todos os dados do orçamento.
+- Primeira versão: Início, Orçamentos, Pedidos, Clientes, Recebimentos e Dados da Planned.
+- Segunda versão: Agenda, Financeiro ampliado e Relatórios gerais.
+- Estoque/Compras e Usuários só se o cliente pedir.
+- Cada módulo tem uma aba "Relatório" própria, e existe também a tela Relatórios gerais. No código deve ser um único componente de relatório com filtros, reutilizado.
+- Orçamento em PDF para enviar pelo WhatsApp é prioridade.
+- Mostrar custo de material e margem no orçamento.
+- No celular, a barra inferior tem Início, Orçamentos, Pedidos, Clientes e Mais.
+- Modo claro, escuro e automático: o seletor fica no menu lateral (desktop), em Configurações e na tela Mais.
+
+## Design
+- Figma: arquivo "Sistema Planned", na conta Figma do João. Para abrir em outra conta, compartilhe o arquivo com ela.
+- Fonte: Futura PT, com Jost como alternativa.
+- Cores do modo claro: fundo #F4F1EC, texto #1C1A17, texto secundário #6B645B, bordas #E3DDD3, menu lateral #1F1B17, destaque (terracota) #A4491F, verde #2F6B3F, vermelho #B42318.
+- As cores do modo escuro estão em app/globals.css.
+- Estilo sóbrio, sem gradientes nem emojis, com cartões brancos de borda fina.
+
+## Código
+- Next.js 16, Tailwind CSS 4, TypeScript, next-themes, lucide-react, @supabase/supabase-js.
+- app/: uma pasta por tela.
+- components/ui.tsx: componentes base. components/forms.tsx: janelas de cadastro.
+- lib/types.ts: modelo de dados. lib/regras.ts: regras de negócio. lib/seed.ts: dados de exemplo.
+- lib/store.tsx: camada de dados (useDB para ler, useAcoes para gravar). Escolhe sozinho o modo:
+  - sem .env.local: modo de teste, dados no navegador;
+  - com as chaves do Supabase: login, dados no banco, gravação automática do que mudou.
+- lib/nuvem.ts: leitura e gravação no Supabase. supabase/schema.sql: tabelas e regras de acesso.
+- components/Login.tsx (login, erro, primeiro acesso) e components/Conta.tsx (status "Tudo salvo", aviso de erro, sair).
+
+## Estado atual
+- Todas as telas funcionam de verdade: criar, editar, excluir, filtros, relatórios, PDF do orçamento.
+- Integração com Supabase pronta no código e testada com banco simulado. Falta criar o projeto real no Supabase e testar com ele (passo a passo no README, seção "Ligar o Supabase").
+- Corrigido: link dentro de link nas listas do celular (erro de hidratação). Adicionado ícone da aba.
+
+## Próximos passos
+1. Criar o projeto no Supabase, rodar supabase/schema.sql, criar o login do dono e colocar as chaves no .env.local.
+2. Publicar na Vercel com as mesmas variáveis.
+3. Logo no Storage do Supabase (hoje vai como imagem pequena dentro da configuração).
+4. Faltam no Figma: versões mobile de Relatórios, Configurações e Ajuda, botão de tema e a tela de login.
+
+## Preferências do João
+- Respostas curtas e diretas, em português do Brasil.
+- Sem travessão.
+- Gosta de receber o trabalho pronto, em vez de muitas perguntas.

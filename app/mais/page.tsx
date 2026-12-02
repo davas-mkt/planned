@@ -6,6 +6,7 @@ import { Card, PageHeader } from "@/components/ui";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { navMais } from "@/lib/nav";
 import { useBadges } from "@/components/useBadges";
+import { CartaoConta } from "@/components/Conta";
 
 // Tela do celular com os módulos que não cabem na barra inferior.
 export default function Mais() {
@@ -30,6 +31,7 @@ export default function Mais() {
         <span className="text-[15px] font-medium">Aparência</span>
         <ThemeToggle variant="page" showSystem />
       </Card>
+      <CartaoConta />
     </>
   );
 }
