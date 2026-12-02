@@ -82,7 +82,8 @@ function Conteudo() {
         }
       />
 
-      <div role="tablist" aria-label="Módulo" className="scrollbar-none -mx-5 flex gap-5 overflow-x-auto border-b border-line px-5 md:mx-0 md:gap-6 md:px-0 print:hidden">
+      {/* Celular: botões que quebram linha, sem rolar para o lado */}
+      <div role="tablist" aria-label="Módulo" className="flex flex-wrap gap-2 md:hidden print:hidden">
         {MODULOS.map((m) => {
           const on = m.id === atual.id;
           return (
@@ -92,7 +93,25 @@ function Conteudo() {
               role="tab"
               aria-selected={on}
               onClick={() => escolher(m.id)}
-              className={`-mb-px shrink-0 pb-2 text-sm whitespace-nowrap md:pb-2.5 md:text-[15px] ${on ? "border-b-2 border-ink font-medium text-ink" : "text-muted hover:text-ink"}`}
+              className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${on ? "bg-btn text-btn-text" : "border border-line bg-surface text-ink"}`}
+            >
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+      {/* Computador: abas sublinhadas */}
+      <div role="tablist" aria-label="Módulo" className="hidden gap-6 border-b border-line md:flex print:hidden">
+        {MODULOS.map((m) => {
+          const on = m.id === atual.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => escolher(m.id)}
+              className={`-mb-px pb-2.5 text-[15px] whitespace-nowrap ${on ? "border-b-2 border-ink font-medium text-ink" : "text-muted hover:text-ink"}`}
             >
               {m.label}
             </button>
