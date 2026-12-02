@@ -14,14 +14,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon; badge?: number; badgeAccent?: boolean };
+export type NavItem = { href: string; label: string; icon: LucideIcon; badgeAccent?: boolean };
 
 export const navPrincipal: NavItem[] = [
   { href: "/", label: "Início", icon: Home },
-  { href: "/orcamentos", label: "Orçamentos", icon: FileText, badge: 4, badgeAccent: true },
-  { href: "/pedidos", label: "Pedidos", icon: Package, badge: 7 },
+  { href: "/orcamentos", label: "Orçamentos", icon: FileText, badgeAccent: true },
+  { href: "/pedidos", label: "Pedidos", icon: Package },
   { href: "/clientes", label: "Clientes", icon: Users },
-  { href: "/recebimentos", label: "Recebimentos", icon: Banknote, badge: 2 },
+  { href: "/recebimentos", label: "Recebimentos", icon: Banknote },
 ];
 
 export const navGestao: NavItem[] = [

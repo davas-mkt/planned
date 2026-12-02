@@ -101,3 +101,37 @@ body {
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+/* Impressão (PDF do orçamento e relatórios): sempre claro, sem menus. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  html,
+  html.dark {
+    color-scheme: light;
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --surface-muted: #ffffff;
+    --ink: #1c1a17;
+    --muted: #5d574f;
+    --line: #dcd5ca;
+    --track: #eeeae4;
+    --accent: #a4491f;
+    --accent-soft: #f6e7df;
+    --green: #2f6b3f;
+    --green-soft: #e3eee5;
+    --red: #b42318;
+    --red-soft: #f8e4e1;
+    --gray-soft: #eeeae4;
+  }
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  cursor: pointer;
+}

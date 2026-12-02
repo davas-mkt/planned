@@ -1,24 +1,67 @@
-import { CalendarDays, ChevronDown, Download } from "lucide-react";
-import { Button, Card, CardHead, HBar, KpiGrid, PageHeader } from "@/components/ui";
+"use client";
 
-const meses = [
-  ["Jul", 24.1],
-  ["Ago", 27.8],
-  ["Set", 29.6],
-  ["Out", 33.2],
-  ["Nov", 38.4],
-  ["Dez", 4.9],
-] as const;
+import { useState } from "react";
+import { Download } from "lucide-react";
+import { Button, Card, CardHead, Colunas, HBar, KpiGrid, PageHeader, Select } from "@/components/ui";
+import { useDB } from "@/lib/store";
+import { addMeses, brl, diffDias, hoje, MESES_CURTOS, mesDe, numStr, pct } from "@/lib/format";
+import { custoOrcamento, etapaTone, margem, pedidoAberto } from "@/lib/regras";
 
-const materiais = [
-  ["MDF branco 18 mm", "64 chapas", "R$ 14.720"],
-  ["MDF freijó 18 mm", "22 chapas", "R$ 8.140"],
-  ["Dobradiça com amortecedor", "310 un.", "R$ 3.410"],
-  ["Corrediça telescópica 45 cm", "96 pares", "R$ 3.070"],
-  ["Fita de borda branca 22 mm", "14 rolos", "R$ 980"],
+const PERIODOS = [
+  { value: "3", label: "Últimos 3 meses" },
+  { value: "6", label: "Últimos 6 meses" },
+  { value: "12", label: "Últimos 12 meses" },
 ];
 
 export default function Relatorios() {
+  const db = useDB();
+  const cfg = db.config;
+  const T = hoje();
+  const [n, setN] = useState("6");
+  const meses = Array.from({ length: Number(n) }, (_, i) => mesDe(addMeses(`${mesDe(T)}-01`, i - Number(n) + 1)));
+  const inicio = `${meses[0]}-01`;
+  const inicioAnt = `${mesDe(addMeses(inicio, -Number(n)))}-01`;
+
+  const recebido = (de: string, ate: string) => db.parcelas.filter((x) => x.recebidoEm && x.recebidoEm >= de && x.recebidoEm < ate).reduce((s, x) => s + x.valor, 0);
+  const fat = recebido(inicio, "9999");
+  const fatAnt = recebido(inicioAnt, inicio);
+  const varFat = fatAnt > 0 ? (fat - fatAnt) / fatAnt : 0;
+
+  const aprovados = db.orcamentos.filter((o) => o.situacao === "Aprovado" && o.respondidoEm && o.respondidoEm >= inicio);
+  const margemMedia = aprovados.length ? aprovados.reduce((s, o) => s + margem(o.valor, custoOrcamento(o)), 0) / aprovados.length : 0;
+  const entregues = db.pedidos.filter((p) => p.entregueEm && p.entregueEm >= inicio);
+  const tempo = entregues.length ? Math.round(entregues.reduce((s, p) => s + diffDias(p.criadoEm, p.entregueEm!), 0) / entregues.length) : 0;
+  const comAtraso = entregues.filter((p) => p.entregueEm! > p.entrega).length;
+  const enviados = db.orcamentos.filter((o) => o.enviadoEm && o.enviadoEm >= inicio);
+  const nA = enviados.filter((o) => o.situacao === "Aprovado").length;
+  const nR = enviados.filter((o) => o.situacao === "Recusado").length;
+  const nS = enviados.filter((o) => o.situacao === "Enviado").length;
+  const motivos = new Map<string, number>();
+  enviados.filter((o) => o.motivoRecusa).forEach((o) => motivos.set(o.motivoRecusa!, (motivos.get(o.motivoRecusa!) ?? 0) + 1));
+  const motivo = [...motivos.entries()].sort((a, b) => b[1] - a[1])[0];
+
+  const porMes = meses.map((m) => ({
+    label: MESES_CURTOS[Number(m.slice(5)) - 1],
+    valor: db.parcelas.filter((x) => x.recebidoEm && mesDe(x.recebidoEm) === m).reduce((s, x) => s + x.valor, 0),
+    parcial: m === mesDe(T),
+  }));
+  const melhor = porMes.filter((m) => !m.parcial).sort((a, b) => b.valor - a.valor)[0]?.label;
+
+  const abertos = db.pedidos.filter((p) => pedidoAberto(p, cfg));
+  const etapas = cfg.etapas.slice(0, -1).map((e) => [e, abertos.filter((p) => p.etapa === e).length] as const);
+  const maxE = Math.max(1, ...etapas.map(([, q]) => q));
+
+  const uso = new Map<string, number>();
+  db.movimentacoes.filter((x) => x.tipo === "Uso" && x.data >= inicio).forEach((x) => uso.set(x.materialId, (uso.get(x.materialId) ?? 0) - x.qtd));
+  const materiais = [...uso.entries()]
+    .map(([id, q]) => ({ m: db.materiais.find((x) => x.id === id), q }))
+    .filter((x) => x.m)
+    .map((x) => ({ ...x, v: x.q * x.m!.custo }))
+    .sort((a, b) => b.v - a.v)
+    .slice(0, 5);
+
+  const mil = (v: number) => (v >= 1000 ? `${numStr(Math.round(v / 100) / 10)} mil` : brl(v));
+
   return (
     <>
       <PageHeader
@@ -27,56 +70,37 @@ export default function Relatorios() {
         sub="Visão geral de todos os módulos"
         actions={
           <>
-            <button type="button" className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 text-sm font-medium md:rounded-md">
-              <CalendarDays size={16} className="text-muted" aria-hidden />
-              <span className="flex-1 text-left">Últimos 6 meses</span>
-              <ChevronDown size={16} className="text-muted" aria-hidden />
-            </button>
-            <Button variant="secondary" icon={Download} className="hidden md:inline-flex">Exportar PDF</Button>
+            <Select value={n} onChange={(e) => setN(e.target.value)} options={PERIODOS} aria-label="Período" className="md:w-[190px]" />
+            <Button variant="secondary" icon={Download} className="hidden md:inline-flex" onClick={() => window.print()}>
+              Exportar PDF
+            </Button>
           </>
         }
       />
       <KpiGrid
         items={[
-          { label: "Faturamento", value: "R$ 182.400", note: "+12% sobre o semestre anterior" },
-          { label: "Margem média", value: "37%", note: "Custo de material sobre o valor" },
-          { label: "Pedidos entregues", value: "41", note: "Tempo médio: 19 dias" },
-          { label: "Taxa de aprovação", value: "61%", note: "58 de 95 orçamentos" },
+          { label: "Faturamento", value: brl(fat), note: fatAnt > 0 ? `${varFat >= 0 ? "+" : ""}${pct(varFat)} sobre o período anterior` : "Valor recebido no período" },
+          { label: "Margem média", value: aprovados.length ? pct(margemMedia) : "—", note: "Dos orçamentos aprovados" },
+          { label: "Pedidos entregues", value: String(entregues.length), note: `Tempo médio: ${tempo} dias` },
+          { label: "Taxa de aprovação", value: nA + nR ? pct(nA / (nA + nR)) : "—", note: `${nA} de ${nA + nR} respondidos` },
         ]}
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <Card>
           <CardHead title="Faturamento por mês" sub="Valor recebido em cada mês" />
-          <div className="flex items-end gap-3 pt-3 md:gap-[18px]" role="img" aria-label="Gráfico de faturamento de julho a dezembro">
-            {meses.map(([m, v]) => (
-              <div key={m} className="flex flex-1 flex-col items-center gap-2">
-                <span className={`text-[11px] font-medium md:text-xs ${m === "Dez" ? "text-muted" : ""}`}>
-                  <span className="md:hidden">{Math.round(v)}</span>
-                  <span className="hidden md:inline">R$ {String(v).replace(".", ",")} mil</span>
-                </span>
-                <div
-                  className="w-full rounded-t"
-                  style={{
-                    height: `${Math.round((v / 40) * 200)}px`,
-                    background: m === "Dez" ? "var(--line)" : m === "Nov" ? "var(--accent)" : "var(--ink)",
-                  }}
-                />
-                <span className="text-xs text-muted md:text-[13px]">{m}</span>
-              </div>
-            ))}
-          </div>
-          <p className="pt-3 text-xs text-muted">Dezembro em andamento</p>
+          <Colunas dados={porMes} destaque={melhor} fmt={mil} />
+          <p className="pt-3 text-xs text-muted">{MESES_CURTOS[Number(mesDe(T).slice(5)) - 1]} em andamento{melhor ? ` · melhor mês: ${melhor}` : ""}</p>
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <CardHead title="Orçamentos" sub="Respostas no período" />
-          <HBar label="Aprovados" value={58} max={95} text="58" color="var(--green)" />
-          <HBar label="Recusados" value={22} max={95} text="22" color="var(--red)" />
-          <HBar label="Sem resposta" value={15} max={95} text="15" color="var(--subtle)" />
+          <CardHead title="Orçamentos" sub={`${enviados.length} enviados no período`} />
+          <HBar label="Aprovados" value={nA} max={enviados.length} text={String(nA)} color="var(--green)" />
+          <HBar label="Recusados" value={nR} max={enviados.length} text={String(nR)} color="var(--red)" />
+          <HBar label="Sem resposta" value={nS} max={enviados.length} text={String(nS)} color="var(--subtle)" />
           <div className="border-t border-line pt-4">
             <p className="text-[13px] text-muted">Motivo mais comum de recusa</p>
-            <p className="text-[15px] font-medium">Preço acima do esperado (9)</p>
+            <p className="text-[15px] font-medium">{motivo ? `${motivo[0]} (${motivo[1]})` : "Nenhuma recusa no período"}</p>
           </div>
         </Card>
       </div>
@@ -84,23 +108,27 @@ export default function Relatorios() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-4">
           <CardHead title="Pedidos por etapa" sub="Situação hoje" />
-          <HBar label="Aguardando início" value={1} max={4} text="1" color="var(--accent)" />
-          <HBar label="Em produção" value={3} max={4} text="3" color="var(--accent)" />
-          <HBar label="Acabamento" value={1} max={4} text="1" color="var(--accent)" />
-          <HBar label="Pronto" value={2} max={4} text="2" color="var(--green)" />
+          {etapas.map(([e, q]) => (
+            <HBar key={e} label={e} value={q} max={maxE} text={String(q)} color={etapaTone(e, cfg) === "green" ? "var(--green)" : "var(--accent)"} />
+          ))}
           <div className="flex border-t border-line pt-4 text-sm">
             <span className="flex-1 text-muted">Entregues com atraso no período</span>
-            <span className="font-medium text-red">6 de 41</span>
+            <span className={`font-medium ${comAtraso ? "text-red" : ""}`}>
+              {comAtraso} de {entregues.length}
+            </span>
           </div>
         </Card>
 
         <Card>
           <CardHead title="Materiais mais usados" sub="Saída do estoque no período" />
-          {materiais.map(([m, q, v]) => (
-            <div key={m} className="flex items-center gap-3 border-t border-line py-3 text-[15px]">
-              <span className="flex-1">{m}</span>
-              <span className="text-sm text-muted">{q}</span>
-              <span className="hidden w-[90px] text-right font-medium md:block">{v}</span>
+          {materiais.length === 0 && <p className="border-t border-line py-3 text-sm text-muted">Nenhum uso registrado.</p>}
+          {materiais.map(({ m, q, v }) => (
+            <div key={m!.id} className="flex items-center gap-3 border-t border-line py-3 text-[15px]">
+              <span className="flex-1">{m!.nome}</span>
+              <span className="text-sm text-muted">
+                {numStr(q)} {m!.un}
+              </span>
+              <span className="hidden w-[90px] text-right font-medium md:block">{brl(v)}</span>
             </div>
           ))}
         </Card>

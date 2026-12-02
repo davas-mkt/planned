@@ -4,18 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
 import { navMais, navPrincipal, isActive } from "@/lib/nav";
+import { useBadges } from "./useBadges";
 
 const tabs = [
   ...navPrincipal.slice(0, 4).map((i) => ({ ...i, match: [i.href] })),
-  { href: "/mais", label: "Mais", icon: MoreHorizontal, badge: undefined, badgeAccent: false, match: ["/mais", ...navMais.map((i) => i.href)] },
+  { href: "/mais", label: "Mais", icon: MoreHorizontal, badgeAccent: false, match: ["/mais", ...navMais.map((i) => i.href)] },
 ];
 
 export function BottomNav() {
   const pathname = usePathname();
+  const badges = useBadges();
   return (
     <nav
       aria-label="Navegação"
-      className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface px-2 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+14px)] md:hidden"
+      className="print:hidden fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface px-2 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+14px)] md:hidden"
     >
       {tabs.map((t) => {
         const on = t.match.some((m) => isActive(pathname, m));
@@ -29,8 +31,8 @@ export function BottomNav() {
           >
             <span className="relative">
               <Icon size={22} strokeWidth={1.75} aria-hidden />
-              {t.badge != null && t.badgeAccent && (
-                <span className="absolute -top-1 left-3.5 rounded-full bg-accent px-[5px] text-[10px] font-medium text-white">{t.badge}</span>
+              {badges[t.href] != null && t.badgeAccent && (
+                <span className="absolute -top-1 left-3.5 rounded-full bg-accent px-[5px] text-[10px] font-medium text-white">{badges[t.href]}</span>
               )}
             </span>
             {t.label}

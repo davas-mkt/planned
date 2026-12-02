@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { Sidebar } from "@/components/Sidebar";
 import { BottomNav } from "@/components/BottomNav";
+import { Pronto, StoreProvider } from "@/lib/store";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,13 +22,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" suppressHydrationWarning>
       <body>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-          <div className="flex min-h-screen">
-            <Sidebar />
-            <main className="min-w-0 flex-1 px-5 pt-5 pb-28 md:px-12 md:pt-10 md:pb-12">
-              <div className="mx-auto flex max-w-[1240px] flex-col gap-4 md:gap-6">{children}</div>
-            </main>
-          </div>
-          <BottomNav />
+          <StoreProvider>
+            <div className="flex min-h-screen">
+              <Sidebar />
+              <main className="min-w-0 flex-1 px-5 pt-5 pb-28 md:px-12 md:pt-10 md:pb-12 print:p-0">
+                <div className="mx-auto flex max-w-[1240px] flex-col gap-4 md:gap-6">
+                  <Pronto>{children}</Pronto>
+                </div>
+              </main>
+            </div>
+            <BottomNav />
+          </StoreProvider>
         </ThemeProvider>
       </body>
     </html>
