@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@import "@fontsource/jost/400.css";
+@import "@fontsource/jost/500.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens do design (Figma: Sistema Planned). Modo claro é o padrão. */
+:root {
+  --paper: #f4f1ec;
+  --surface: #ffffff;
+  --surface-muted: #faf8f5;
+  --ink: #1c1a17;
+  --muted: #6b645b;
+  --subtle: #8a8278;
+  --line: #e3ddd3;
+  --side: #1f1b17;
+  --side-text: #cfc7bb;
+  --side-muted: #8f877c;
+  --accent: #a4491f;
+  --accent-soft: #f6e7df;
+  --green: #2f6b3f;
+  --green-soft: #e3eee5;
+  --red: #b42318;
+  --red-soft: #f8e4e1;
+  --blue: #2d4f7c;
+  --blue-soft: #e3e9f1;
+  --gray-soft: #eeeae4;
+  --track: #eeeae4;
+  --btn: #1c1a17;
+  --btn-text: #ffffff;
+}
+
+.dark {
+  --paper: #161411;
+  --surface: #1f1c18;
+  --surface-muted: #1b1815;
+  --ink: #f1ece4;
+  --muted: #a59d92;
+  --subtle: #8a8278;
+  --line: #34302a;
+  --side: #110f0d;
+  --side-text: #cfc7bb;
+  --side-muted: #7d766c;
+  --accent: #e08a5e;
+  --accent-soft: #3a261c;
+  --green: #7fbf8f;
+  --green-soft: #1f3125;
+  --red: #f08070;
+  --red-soft: #3b1f1b;
+  --blue: #8fb0dd;
+  --blue-soft: #1e2a3a;
+  --gray-soft: #2b2723;
+  --track: #2e2a25;
+  --btn: #f1ece4;
+  --btn-text: #1c1a17;
+}
+
+@theme inline {
+  --font-sans: "Futura PT", "Jost", ui-sans-serif, system-ui, sans-serif;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-side: var(--side);
+  --color-side-text: var(--side-text);
+  --color-side-muted: var(--side-muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-gray-soft: var(--gray-soft);
+  --color-track: var(--track);
+  --color-btn: var(--btn);
+  --color-btn-text: var(--btn-text);
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
