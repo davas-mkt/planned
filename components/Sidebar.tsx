@@ -35,37 +35,23 @@ function Item({ item, active, badge }: { item: NavItem; active: boolean; badge?:
 }
 
 /**
- * Quando o menu é mais alto que a janela, ele acompanha a rolagem: desce junto com a
- * página até mostrar o último item e sobe junto até mostrar o primeiro. Quando cabe
- * inteiro, fica parado no topo.
+ * Menu e conteúdo rolam cada um por conta própria. Com o mouse em cima do menu, a
+ * rolagem mexe só nele: ao chegar no fim (ou quando o menu cabe inteiro na janela),
+ * ela é descartada em vez de passar para a página.
  */
-function useMenuAcompanhaRolagem() {
+function useRolagemSoNoMenu() {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const menu = ref.current;
     if (!menu) return;
-    let topo = 0;
-    let ultimoScroll = window.scrollY;
-    const aplicar = (delta: number) => {
-      const minimo = Math.min(0, window.innerHeight - menu.offsetHeight);
-      topo = Math.min(0, Math.max(minimo, topo - delta));
-      menu.style.top = `${topo}px`;
+    const aoRodar = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // zoom com pinça ou Ctrl+roda continua funcionando
+      const noTopo = menu.scrollTop <= 0;
+      const noFim = menu.scrollTop + menu.clientHeight >= menu.scrollHeight - 1;
+      if ((e.deltaY < 0 && noTopo) || (e.deltaY > 0 && noFim)) e.preventDefault();
     };
-    const aoRolar = () => {
-      const atual = window.scrollY;
-      aplicar(atual - ultimoScroll);
-      ultimoScroll = atual;
-    };
-    const aoMudarTamanho = () => aplicar(0);
-    const observador = new ResizeObserver(aoMudarTamanho);
-    observador.observe(menu);
-    window.addEventListener("scroll", aoRolar, { passive: true });
-    window.addEventListener("resize", aoMudarTamanho);
-    return () => {
-      observador.disconnect();
-      window.removeEventListener("scroll", aoRolar);
-      window.removeEventListener("resize", aoMudarTamanho);
-    };
+    menu.addEventListener("wheel", aoRodar, { passive: false });
+    return () => menu.removeEventListener("wheel", aoRodar);
   }, []);
   return ref;
 }
@@ -74,11 +60,11 @@ export function Sidebar() {
   const pathname = usePathname();
   const badges = useBadges();
   const config = useDBTalvez()?.config;
-  const ref = useMenuAcompanhaRolagem();
+  const ref = useRolagemSoNoMenu();
   return (
     <aside
       ref={ref}
-      className="print:hidden sticky top-0 hidden min-h-screen w-[248px] shrink-0 self-start flex-col gap-1 bg-side px-4 pt-7 pb-6 md:flex"
+      className="print:hidden sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col gap-1 overflow-y-auto overscroll-contain bg-side px-4 pt-7 pb-6 [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin] md:flex"
     >
       <div className="px-3 pb-7">
         <div className="text-[26px] font-medium tracking-[-0.01em] text-[#F4F1EC]">{config?.nome ?? "Planned"}</div>
