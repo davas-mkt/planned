@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
-import { navMais, navPrincipal, isActive } from "@/lib/nav";
+import { navBarraCelular, navMais, isActive } from "@/lib/nav";
 import { useBadges } from "./useBadges";
 
 const tabs = [
-  ...navPrincipal.slice(0, 4).map((i) => ({ ...i, match: [i.href] })),
+  ...navBarraCelular.map((i) => ({ ...i, match: [i.href] })),
   { href: "/mais", label: "Mais", icon: MoreHorizontal, badgeAccent: false, match: ["/mais", ...navMais.map((i) => i.href)] },
 ];
 

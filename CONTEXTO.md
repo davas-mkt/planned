@@ -42,6 +42,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Menu lateral se ajusta à altura da janela: os espaçamentos encolhem de forma contínua entre 840px (tamanho cheio) e 600px (compacto), então ele cabe inteiro em janelas de até ~590px de altura. Abaixo disso rola por conta própria. Valores nas variáveis --menu-* da classe .menu-lateral, em app/globals.css.
 - Relatórios: entre 768px e 1023px de largura (tablet, janela reduzida) as abas de módulo viram botões que quebram linha, como no celular. Antes as últimas abas ficavam cortadas. Testado de 768px a 1440px em todas as telas, sem nada vazando para os lados.
 - Campo de cliente (orçamento, pedido, agenda) virou busca: digita e filtra por nome, bairro ou telefone, sem diferenciar acento. Se nada bate, aparece o botão "Adicionar", que abre o cadastro com o nome digitado e já escolhe o cliente novo. O botão "Novo" ao lado do campo saiu. Teclado: setas, Enter e Esc. Componente ClienteSelect, em components/forms.tsx.
+- Menu lateral: Compras fica no grupo de cima, logo depois de Pedidos (saiu de Gestão). No celular a barra inferior continua Início, Orçamentos, Pedidos, Clientes e Mais (lista fixa em navBarraCelular, lib/nav.ts); Compras é o primeiro item da tela Mais.
 
 ## Próximos passos
 1. Criar o projeto no Supabase, rodar supabase/schema.sql, criar o login do dono e colocar as chaves no .env.local.
@@ -62,6 +63,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-04: menu lateral e conteúdo passam a rolar de forma independente (substitui a mudança anterior, a pedido do João).
 - 2026-12-04: menu lateral se ajusta à altura da janela; abas de Relatórios quebram linha em tablet e janela reduzida.
 - 2026-12-04: campo de cliente com busca e botão "Adicionar" quando o cliente não existe (substitui o botão "Novo").
+- 2026-12-04: Compras sobe para o grupo de cima do menu, depois de Pedidos.
 
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.

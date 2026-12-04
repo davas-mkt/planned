@@ -20,6 +20,7 @@ export const navPrincipal: NavItem[] = [
   { href: "/", label: "Início", icon: Home },
   { href: "/orcamentos", label: "Orçamentos", icon: FileText, badgeAccent: true },
   { href: "/pedidos", label: "Pedidos", icon: Package },
+  { href: "/compras", label: "Compras", icon: ShoppingCart },
   { href: "/clientes", label: "Clientes", icon: Users },
   { href: "/recebimentos", label: "Recebimentos", icon: Banknote },
 ];
@@ -28,7 +29,6 @@ export const navGestao: NavItem[] = [
   { href: "/agenda", label: "Agenda", icon: CalendarDays },
   { href: "/financeiro", label: "Financeiro", icon: Wallet },
   { href: "/estoque", label: "Estoque", icon: Layers },
-  { href: "/compras", label: "Compras", icon: ShoppingCart },
   { href: "/relatorios", label: "Relatórios", icon: BarChart3 },
 ];
 
@@ -37,8 +37,11 @@ export const navRodape: NavItem[] = [
   { href: "/ajuda", label: "Ajuda", icon: CircleHelp },
 ];
 
-// Itens que no celular ficam dentro de "Mais"
-export const navMais: NavItem[] = [navPrincipal[4], ...navGestao, ...navRodape];
+// Celular: barra inferior fixa com estes 4 (mais o botão "Mais"); o resto vai para a tela "Mais",
+// na mesma ordem do menu lateral.
+const naBarraDoCelular = ["/", "/orcamentos", "/pedidos", "/clientes"];
+export const navBarraCelular: NavItem[] = navPrincipal.filter((i) => naBarraDoCelular.includes(i.href));
+export const navMais: NavItem[] = [...navPrincipal, ...navGestao, ...navRodape].filter((i) => !naBarraDoCelular.includes(i.href));
 
 export function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
