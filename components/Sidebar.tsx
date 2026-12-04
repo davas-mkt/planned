@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navGestao, navPrincipal, navRodape, isActive, type NavItem } from "@/lib/nav";
-import { ThemeToggle } from "./ThemeToggle";
 import { useBadges } from "./useBadges";
 import { useDBTalvez } from "@/lib/store";
 import { StatusSalvo } from "./Conta";
@@ -81,7 +80,6 @@ export function Sidebar() {
         <div className="flex-1" />
         <div className="flex flex-col gap-(--menu-rodape-pb) pb-(--menu-rodape-pb)">
           <StatusSalvo />
-          <ThemeToggle variant="side" />
         </div>
         {navRodape.map((i) => (
           <Item key={i.href} item={i} active={isActive(pathname, i.href)} badge={badges[i.href]} />

@@ -110,6 +110,56 @@ body {
 }
 
 /*
+ * Botão de tema (components/BotaoTema.tsx): sol no claro, lua no escuro, um em cima do
+ * outro. Na troca, o ícone atual gira e some enquanto o outro entra girando. Usa
+ * animação (e não transição) porque o next-themes desliga as transições na hora da troca.
+ * Ao abrir a página a duração é zero (sem animar); depois do primeiro clique vira 450ms.
+ */
+.botao-tema > svg {
+  grid-area: 1 / 1;
+  animation-duration: 0s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.botao-tema[data-animar] > svg {
+  animation-duration: 450ms;
+}
+.botao-tema .icone-sol {
+  animation-name: tema-entra;
+}
+.botao-tema .icone-lua {
+  animation-name: tema-sai;
+}
+.dark .botao-tema .icone-sol {
+  animation-name: tema-sai-2;
+}
+.dark .botao-tema .icone-lua {
+  animation-name: tema-entra-2;
+}
+/* Pares iguais com nomes diferentes: trocar o nome é o que faz a animação recomeçar. */
+@keyframes tema-entra {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tema-entra-2 {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tema-sai {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: rotate(90deg) scale(0.4); }
+}
+@keyframes tema-sai-2 {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: rotate(90deg) scale(0.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .botao-tema[data-animar] > svg {
+    animation-duration: 1ms;
+  }
+}
+
+/*
  * Menu lateral se ajusta à altura da janela. Os espaçamentos encolhem de forma contínua
  * entre 840px de altura (tamanho cheio, como no Figma) e 600px (tamanho compacto), para
  * o menu caber inteiro. Abaixo disso o menu fica compacto e ganha rolagem própria.

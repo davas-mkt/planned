@@ -14,7 +14,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Orçamento em PDF para enviar pelo WhatsApp é prioridade.
 - Mostrar custo de material e margem no orçamento.
 - No celular, a barra inferior tem Início, Orçamentos, Pedidos, Clientes e Mais.
-- Modo claro, escuro e automático: o seletor fica no menu lateral (desktop), em Configurações e na tela Mais.
+- Modo claro e escuro: botão só com ícone no canto superior direito (sol no claro, lua no escuro, com animação de troca). O seletor completo, com a opção Automático, fica só em Configurações.
 
 ## Design
 - Figma: arquivo "Sistema Planned", na conta Figma do João. Para abrir em outra conta, compartilhe o arquivo com ela.
@@ -43,6 +43,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Relatórios: entre 768px e 1023px de largura (tablet, janela reduzida) as abas de módulo viram botões que quebram linha, como no celular. Antes as últimas abas ficavam cortadas. Testado de 768px a 1440px em todas as telas, sem nada vazando para os lados.
 - Campo de cliente (orçamento, pedido, agenda) virou busca: digita e filtra por nome, bairro ou telefone, sem diferenciar acento. Se nada bate, aparece o botão "Adicionar", que abre o cadastro com o nome digitado e já escolhe o cliente novo. O botão "Novo" ao lado do campo saiu. Teclado: setas, Enter e Esc. Componente ClienteSelect, em components/forms.tsx.
 - Menu lateral: Compras fica no grupo de cima, logo depois de Pedidos (saiu de Gestão). No celular a barra inferior continua Início, Orçamentos, Pedidos, Clientes e Mais (lista fixa em navBarraCelular, lib/nav.ts); Compras é o primeiro item da tela Mais.
+- Botão de tema (components/BotaoTema.tsx) no canto superior direito: no computador fica fixo na margem direita, fora do conteúdo; no celular fica no topo da página e sobe ao rolar. Animação em app/globals.css (.botao-tema), só roda depois do primeiro clique. Saíram o seletor Claro/Escuro do menu lateral e o cartão Aparência da tela Mais.
 
 ## Próximos passos
 1. Criar o projeto no Supabase, rodar supabase/schema.sql, criar o login do dono e colocar as chaves no .env.local.
@@ -64,6 +65,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-04: menu lateral se ajusta à altura da janela; abas de Relatórios quebram linha em tablet e janela reduzida.
 - 2026-12-04: campo de cliente com busca e botão "Adicionar" quando o cliente não existe (substitui o botão "Novo").
 - 2026-12-04: Compras sobe para o grupo de cima do menu, depois de Pedidos.
+- 2026-12-04: troca de tema vira um ícone animado no canto superior direito (sai do menu lateral e da tela Mais).
 
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.

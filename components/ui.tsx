@@ -150,7 +150,7 @@ export function PageHeader({ title, sub, actions, back, backHref = "/mais", back
   const sempre = backHref !== "/mais";
   return (
     <header className="flex flex-col gap-4 md:flex-row md:items-end">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 pr-11 md:pr-0">
         {back && (
           <Link href={backHref} className={`mb-2 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink ${sempre ? "" : "md:hidden"} print:hidden`}>
             <ChevronLeft size={18} aria-hidden /> {backLabel}

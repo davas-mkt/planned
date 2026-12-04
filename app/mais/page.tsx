@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { Card, PageHeader } from "@/components/ui";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { PageHeader } from "@/components/ui";
 import { navMais } from "@/lib/nav";
 import { useBadges } from "@/components/useBadges";
 import { CartaoConta } from "@/components/Conta";
@@ -27,10 +26,6 @@ export default function Mais() {
           );
         })}
       </div>
-      <Card className="flex flex-col gap-3">
-        <span className="text-[15px] font-medium">Aparência</span>
-        <ThemeToggle variant="page" showSystem />
-      </Card>
       <CartaoConta />
     </>
   );

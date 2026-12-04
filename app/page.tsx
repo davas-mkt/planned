@@ -28,7 +28,7 @@ export default function Inicio() {
     <>
       <header className="flex flex-col gap-4 md:flex-row md:items-end">
         <div className="flex-1">
-          <div className="mb-3 flex items-center md:hidden">
+          <div className="mb-3 flex items-center pr-11 md:hidden">
             <span className="flex-1 text-xl font-medium tracking-[-0.01em]">{cfg.nome}</span>
             <span className="text-[13px] text-muted">{fmtDiaSemana(T)}</span>
           </div>
