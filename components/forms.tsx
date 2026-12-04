@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { ChevronDown } from "lucide-react";
 import { Button, Field, Input, Modal, Select, Textarea } from "./ui";
 import { useAcoes, useDB } from "@/lib/store";
 import { brl, hoje, numStr, parseNum } from "@/lib/format";
@@ -79,9 +81,9 @@ export function Confirmar({ open, onClose, onConfirm, title, children, botao = "
 
 /* ---------- Cliente ---------- */
 
-export function ClienteModal({ open, onClose, cliente, onSalvo }: { open: boolean; onClose: () => void; cliente?: Cliente; onSalvo?: (id: string) => void }) {
+export function ClienteModal({ open, onClose, cliente, onSalvo, nomeInicial = "" }: { open: boolean; onClose: () => void; cliente?: Cliente; onSalvo?: (id: string) => void; nomeInicial?: string }) {
   const acoes = useAcoes();
-  const [f, setF] = useState(() => cliente ?? { nome: "", telefone: "", bairro: "", endereco: "", obs: "", criadoEm: hoje() });
+  const [f, setF] = useState(() => cliente ?? { nome: nomeInicial, telefone: "", bairro: "", endereco: "", obs: "", criadoEm: hoje() });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   return (
     <FormModal
@@ -116,20 +118,203 @@ export function ClienteModal({ open, onClose, cliente, onSalvo }: { open: boolea
   );
 }
 
-/** Select de cliente com opção de cadastrar na hora. */
+const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/**
+ * Campo de cliente com busca: digite para filtrar por nome, bairro ou telefone. Quando
+ * nenhum cliente bate com a busca, aparece o botão "Adicionar", que abre o cadastro com
+ * o nome já preenchido e seleciona o cliente novo ao salvar.
+ */
 export function ClienteSelect({ value, onChange, obrigatorio = true }: { value: string; onChange: (id: string) => void; obrigatorio?: boolean }) {
   const db = useDB();
-  const [novo, setNovo] = useState(false);
-  const opts = [...db.clientes].sort((a, b) => a.nome.localeCompare(b.nome)).map((c) => ({ value: c.id, label: c.nome }));
+  const clientes = [...db.clientes].sort((a, b) => a.nome.localeCompare(b.nome));
+  const atual = clientes.find((c) => c.id === value);
+  const nomeAtual = atual?.nome ?? "";
+
+  const [texto, setTexto] = useState(nomeAtual);
+  const [busca, setBusca] = useState("");
+  const [aberto, setAberto] = useState(false);
+  const [ativo, setAtivo] = useState(0);
+  const [novo, setNovo] = useState<string | null>(null);
+  const [pos, setPos] = useState<{ left: number; width: number; top?: number; bottom?: number; maxH: number } | null>(null);
+  const campoRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listaRef = useRef<HTMLDivElement>(null);
+  const listaId = useId();
+
+  const termo = semAcento(busca.trim());
+  const digitos = busca.replace(/\D/g, "");
+  const achados = termo
+    ? clientes.filter((c) => semAcento(c.nome).includes(termo) || semAcento(c.bairro ?? "").includes(termo) || (digitos.length >= 3 && (c.telefone ?? "").replace(/\D/g, "").includes(digitos)))
+    : clientes;
+  const opcoes: { id: string; nome: string; sub?: string }[] = [
+    ...(!obrigatorio && !termo ? [{ id: "", nome: "Nenhum" }] : []),
+    ...achados.map((c) => ({ id: c.id, nome: c.nome, sub: c.bairro || undefined })),
+  ];
+
+  // Mostra o nome do cliente escolhido sempre que a lista está fechada.
+  useEffect(() => {
+    if (!aberto) setTexto(nomeAtual);
+  }, [aberto, nomeAtual]);
+
+  // Formulário não envia sem cliente quando ele é obrigatório.
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(obrigatorio && !value ? "Escolha o cliente" : "");
+  }, [obrigatorio, value]);
+
+  const abrir = () => {
+    setBusca("");
+    setAtivo(0);
+    setAberto(true);
+  };
+  const escolher = (id: string) => {
+    onChange(id);
+    setAberto(false);
+  };
+  const adicionar = () => {
+    setNovo(busca.trim());
+    setAberto(false);
+  };
+
+  // Fecha ao tocar fora ou ao ir para outro campo; texto apagado limpa o cliente.
+  useEffect(() => {
+    if (!aberto) return;
+    const dentro = (t: EventTarget | null) => t instanceof Node && (campoRef.current?.contains(t) || listaRef.current?.contains(t));
+    const fechar = (e: Event) => {
+      if (dentro(e.target)) return;
+      if (!inputRef.current?.value.trim() && value) onChange("");
+      setAberto(false);
+    };
+    document.addEventListener("pointerdown", fechar, true);
+    document.addEventListener("focusin", fechar);
+    return () => {
+      document.removeEventListener("pointerdown", fechar, true);
+      document.removeEventListener("focusin", fechar);
+    };
+  }, [aberto, value, onChange]);
+
+  // A lista fica por cima de tudo (inclusive dentro de janelas) e abre para cima se faltar espaço embaixo.
+  useLayoutEffect(() => {
+    if (!aberto) return;
+    const calcular = () => {
+      const r = campoRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const alturaVisivel = window.visualViewport?.height ?? window.innerHeight;
+      const abaixo = alturaVisivel - r.bottom - 12;
+      const acima = r.top - 12;
+      const paraCima = abaixo < 220 && acima > abaixo;
+      setPos(
+        paraCima
+          ? { left: r.left, width: r.width, bottom: window.innerHeight - r.top + 4, maxH: Math.min(300, acima) }
+          : { left: r.left, width: r.width, top: r.bottom + 4, maxH: Math.min(300, abaixo) },
+      );
+    };
+    calcular();
+    window.addEventListener("scroll", calcular, true);
+    window.addEventListener("resize", calcular);
+    window.visualViewport?.addEventListener("resize", calcular);
+    return () => {
+      window.removeEventListener("scroll", calcular, true);
+      window.removeEventListener("resize", calcular);
+      window.visualViewport?.removeEventListener("resize", calcular);
+    };
+  }, [aberto]);
+
+  // Mantém a opção marcada pelo teclado à vista.
+  useEffect(() => {
+    listaRef.current?.querySelector(`[data-indice="${ativo}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [ativo]);
+
+  const aoTeclar = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!aberto) return abrir();
+      const n = opcoes.length;
+      if (n) setAtivo((a) => (e.key === "ArrowDown" ? (a + 1) % n : (a - 1 + n) % n));
+    } else if (e.key === "Enter" && aberto) {
+      e.preventDefault();
+      if (opcoes[ativo]) escolher(opcoes[ativo].id);
+      else adicionar();
+    } else if (e.key === "Escape" && aberto) {
+      e.preventDefault();
+      e.stopPropagation(); // fecha só a lista, não a janela em volta
+      setAberto(false);
+    }
+  };
+
+  const ativoId = aberto && opcoes[ativo] ? `${listaId}-${ativo}` : undefined;
+
   return (
     <>
-      <div className="flex gap-2">
-        <Select value={value} onChange={(e) => onChange(e.target.value)} options={[{ value: "", label: obrigatorio ? "Escolha o cliente" : "Nenhum" }, ...opts]} required={obrigatorio} />
-        <Button variant="secondary" onClick={() => setNovo(true)} className="shrink-0" small>
-          Novo
-        </Button>
+      <div ref={campoRef} className="relative w-full min-w-0">
+        <Input
+          ref={inputRef}
+          role="combobox"
+          aria-expanded={aberto}
+          aria-controls={listaId}
+          aria-autocomplete="list"
+          aria-activedescendant={ativoId}
+          autoComplete="off"
+          value={texto}
+          placeholder={obrigatorio ? "Escolha o cliente" : "Nenhum"}
+          required={obrigatorio}
+          onFocus={(e) => {
+            e.currentTarget.select(); // digitar já substitui o nome escolhido
+            if (!aberto) abrir();
+          }}
+          onClick={() => !aberto && abrir()}
+          onChange={(e) => {
+            setTexto(e.target.value);
+            setBusca(e.target.value);
+            setAtivo(0);
+            setAberto(true);
+          }}
+          onKeyDown={aoTeclar}
+          className="truncate pr-9"
+        />
+        <ChevronDown size={16} strokeWidth={1.9} aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" />
       </div>
-      {novo && <ClienteModal open onClose={() => setNovo(false)} onSalvo={onChange} />}
+
+      {aberto &&
+        pos &&
+        createPortal(
+          <div
+            ref={listaRef}
+            onMouseDown={(e) => e.preventDefault()} // o campo continua com o foco
+            style={{ left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxH }}
+            className="fixed z-[60] flex flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-lg md:rounded-md"
+          >
+            {opcoes.length > 0 ? (
+              <div id={listaId} role="listbox" aria-label="Clientes" className="overflow-y-auto overscroll-contain py-1">
+                {opcoes.map((o, i) => (
+                  <div
+                    key={o.id || "nenhum"}
+                    id={`${listaId}-${i}`}
+                    data-indice={i}
+                    role="option"
+                    aria-selected={o.id === value}
+                    onClick={() => escolher(o.id)}
+                    onMouseMove={() => i !== ativo && setAtivo(i)}
+                    className={`flex cursor-pointer items-baseline justify-between gap-3 px-3 py-2.5 text-[15px] md:py-2 ${i === ativo ? "bg-surface-muted" : ""} ${o.id === value ? "font-medium" : ""} ${o.id ? "" : "text-muted"}`}
+                  >
+                    <span className="truncate">{o.nome}</span>
+                    {o.sub && <span className="shrink-0 text-[13px] text-muted">{o.sub}</span>}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div id={listaId} role="listbox" aria-label="Clientes" className="flex items-center justify-between gap-3 px-3 py-2.5">
+                <span className="min-w-0 truncate text-[14px] text-muted">{termo ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado"}</span>
+                <Button small onClick={adicionar} className="shrink-0">
+                  Adicionar
+                </Button>
+              </div>
+            )}
+          </div>,
+          document.body,
+        )}
+
+      {novo !== null && <ClienteModal open nomeInicial={novo} onClose={() => setNovo(null)} onSalvo={onChange} />}
     </>
   );
 }

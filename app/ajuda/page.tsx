@@ -17,7 +17,7 @@ const guias: { t: string; d: string; href: string; passos: string[] }[] = [
     href: "/orcamentos/novo",
     passos: [
       "Em Orçamentos, toque em “Novo orçamento”.",
-      "Escolha o cliente (ou cadastre na hora em “Novo”).",
+      "Escolha o cliente digitando o nome. Se ele ainda não tiver cadastro, toque em “Adicionar”.",
       "Escreva o móvel e a descrição que o cliente vai ler.",
       "Lance os materiais: escolha do estoque que o custo já vem preenchido.",
       "Use o preço sugerido pela margem ou digite o seu. A margem aparece na hora.",

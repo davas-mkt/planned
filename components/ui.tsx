@@ -421,7 +421,7 @@ export function Field({ label, children, hint, className = "" }: { label: string
   );
 }
 
-export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
+export function Input(props: React.ComponentProps<"input">) {
   return <input {...props} className={`${inputCls} ${props.className ?? ""}`} />;
 }
 
