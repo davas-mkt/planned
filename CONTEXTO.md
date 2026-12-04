@@ -39,6 +39,8 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Integração com Supabase pronta no código e testada com banco simulado. Falta criar o projeto real no Supabase e testar com ele (passo a passo no README, seção "Ligar o Supabase").
 - Corrigido: link dentro de link nas listas do celular (erro de hidratação). Adicionado ícone da aba.
 - Menu lateral (desktop) e conteúdo rolam de forma independente: com o mouse no menu, só o menu rola; com o mouse no conteúdo, só o conteúdo. A rolagem do menu nunca passa para a página, mesmo quando ele chega ao fim ou cabe inteiro. Lógica no hook useRolagemSoNoMenu, em components/Sidebar.tsx.
+- Menu lateral se ajusta à altura da janela: os espaçamentos encolhem de forma contínua entre 840px (tamanho cheio) e 600px (compacto), então ele cabe inteiro em janelas de até ~590px de altura. Abaixo disso rola por conta própria. Valores nas variáveis --menu-* da classe .menu-lateral, em app/globals.css.
+- Relatórios: entre 768px e 1023px de largura (tablet, janela reduzida) as abas de módulo viram botões que quebram linha, como no celular. Antes as últimas abas ficavam cortadas. Testado de 768px a 1440px em todas as telas, sem nada vazando para os lados.
 
 ## Próximos passos
 1. Criar o projeto no Supabase, rodar supabase/schema.sql, criar o login do dono e colocar as chaves no .env.local.
@@ -57,6 +59,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-04: repositório oficial é o davas-mkt/planned (o joaozzns/planned ficou na versão anterior ao Supabase); fluxo de trabalho definido.
 - 2026-12-04: menu lateral passa a acompanhar a rolagem da página.
 - 2026-12-04: menu lateral e conteúdo passam a rolar de forma independente (substitui a mudança anterior, a pedido do João).
+- 2026-12-04: menu lateral se ajusta à altura da janela; abas de Relatórios quebram linha em tablet e janela reduzida.
 
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.

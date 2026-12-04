@@ -15,7 +15,7 @@ function Item({ item, active, badge }: { item: NavItem; active: boolean; badge?:
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] transition-colors ${
+      className={`flex items-center gap-3 rounded-md px-3 py-(--menu-item-py) text-[15px] transition-colors ${
         active ? "bg-white/[0.08] font-medium text-[#F4F1EC]" : "text-side-text hover:bg-white/[0.04]"
       }`}
     >
@@ -64,22 +64,22 @@ export function Sidebar() {
   return (
     <aside
       ref={ref}
-      className="print:hidden sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col gap-1 overflow-y-auto overscroll-contain bg-side px-4 pt-7 pb-6 [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin] md:flex"
+      className="menu-lateral print:hidden sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col overflow-y-auto overscroll-contain bg-side px-4 pt-(--menu-pt) pb-(--menu-pb) [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin] md:flex"
     >
-      <div className="px-3 pb-7">
+      <div className="px-3 pb-(--menu-topo-pb)">
         <div className="text-[26px] font-medium tracking-[-0.01em] text-[#F4F1EC]">{config?.nome ?? "Planned"}</div>
         <div className="text-[13px] text-side-muted">{config?.slogan ?? "Marcenaria sob medida"}</div>
       </div>
-      <nav aria-label="Menu principal" className="flex flex-1 flex-col gap-1">
+      <nav aria-label="Menu principal" className="flex flex-1 flex-col gap-(--menu-gap)">
         {navPrincipal.map((i) => (
           <Item key={i.href} item={i} active={isActive(pathname, i.href)} badge={badges[i.href]} />
         ))}
-        <div className="px-3 pt-5 pb-1.5 text-[11px] font-medium tracking-[0.08em] text-side-muted uppercase">Gestão</div>
+        <div className="px-3 pt-(--menu-secao-pt) pb-1.5 text-[11px] font-medium tracking-[0.08em] text-side-muted uppercase">Gestão</div>
         {navGestao.map((i) => (
           <Item key={i.href} item={i} active={isActive(pathname, i.href)} badge={badges[i.href]} />
         ))}
         <div className="flex-1" />
-        <div className="flex flex-col gap-3 pb-3">
+        <div className="flex flex-col gap-(--menu-rodape-pb) pb-(--menu-rodape-pb)">
           <StatusSalvo />
           <ThemeToggle variant="side" />
         </div>

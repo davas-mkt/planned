@@ -109,6 +109,22 @@ body {
   display: none;
 }
 
+/*
+ * Menu lateral se ajusta à altura da janela. Os espaçamentos encolhem de forma contínua
+ * entre 840px de altura (tamanho cheio, como no Figma) e 600px (tamanho compacto), para
+ * o menu caber inteiro. Abaixo disso o menu fica compacto e ganha rolagem própria.
+ * Cada valor: clamp(mínimo, mínimo + (100vh - 600px) * (máximo - mínimo) / 240, máximo).
+ */
+.menu-lateral {
+  --menu-pt: clamp(12px, calc(12px + (100vh - 600px) * 0.0667), 28px);
+  --menu-pb: clamp(12px, calc(12px + (100vh - 600px) * 0.05), 24px);
+  --menu-gap: clamp(2px, calc(2px + (100vh - 600px) * 0.0083), 4px);
+  --menu-topo-pb: clamp(12px, calc(12px + (100vh - 600px) * 0.0667), 28px);
+  --menu-item-py: clamp(4px, calc(4px + (100vh - 600px) * 0.025), 10px);
+  --menu-secao-pt: clamp(8px, calc(8px + (100vh - 600px) * 0.05), 20px);
+  --menu-rodape-pb: clamp(8px, calc(8px + (100vh - 600px) * 0.0167), 12px);
+}
+
 /* Impressão (PDF do orçamento e relatórios): sempre claro, sem menus. */
 @page {
   size: A4;

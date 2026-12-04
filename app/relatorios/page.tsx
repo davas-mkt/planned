@@ -82,8 +82,8 @@ function Conteudo() {
         }
       />
 
-      {/* Celular: botões que quebram linha, sem rolar para o lado */}
-      <div role="tablist" aria-label="Módulo" className="flex flex-wrap gap-2 md:hidden print:hidden">
+      {/* Celular e tablet: botões que quebram linha, sem rolar para o lado */}
+      <div role="tablist" aria-label="Módulo" className="flex flex-wrap gap-2 lg:hidden print:hidden">
         {MODULOS.map((m) => {
           const on = m.id === atual.id;
           return (
@@ -101,7 +101,7 @@ function Conteudo() {
         })}
       </div>
       {/* Computador: abas sublinhadas */}
-      <div role="tablist" aria-label="Módulo" className="hidden gap-6 border-b border-line md:flex print:hidden">
+      <div role="tablist" aria-label="Módulo" className="hidden gap-6 border-b border-line lg:flex print:hidden">
         {MODULOS.map((m) => {
           const on = m.id === atual.id;
           return (
