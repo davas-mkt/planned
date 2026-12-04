@@ -45,6 +45,16 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 3. Logo no Storage do Supabase (hoje vai como imagem pequena dentro da configuração).
 4. Faltam no Figma: versões mobile de Relatórios, Configurações e Ajuda, botão de tema e a tela de login.
 
+## Fluxo de trabalho (obrigatório)
+- Repositório oficial: https://github.com/davas-mkt/planned (branch main).
+- Antes de mexer: `git pull` para partir da versão mais nova.
+- Toda alteração termina com commit em português explicando o que mudou e push para a main.
+- Toda alteração também atualiza este CONTEXTO.md: "Estado atual", "Próximos passos" e uma linha no "Histórico" abaixo.
+
+## Histórico
+- 2026-12-02: integração com Supabase (login, gravação automática, modo de teste local), correção de link dentro de link no celular, ícone da aba.
+- 2026-12-04: projeto publicado no GitHub (davas-mkt/planned) e fluxo de trabalho definido.
+
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.
 - Sem travessão.
