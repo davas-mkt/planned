@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div className="relative mx-auto flex max-w-[1240px] flex-col gap-4 md:gap-6">
                   {/* Botão de tema alinhado à borda direita do conteúdo (mesma linha dos cards e botões),
                       centralizado no espaço acima do título. Sobe junto ao rolar. */}
-                  <BotaoTema className="absolute -top-2 -right-2 z-30 md:-top-[38px] md:-right-2" />
+                  <BotaoTema className="absolute -top-1.5 right-0 z-30 md:-top-9" />
                   <Pronto>{children}</Pronto>
                 </div>
               </main>

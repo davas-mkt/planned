@@ -110,51 +110,36 @@ body {
 }
 
 /*
- * Botão de tema (components/BotaoTema.tsx): sol no claro, lua no escuro, um em cima do
- * outro. Na troca, o ícone atual gira e some enquanto o outro entra girando. Usa
- * animação (e não transição) porque o next-themes desliga as transições na hora da troca.
- * Ao abrir a página a duração é zero (sem animar); depois do primeiro clique vira 450ms.
+ * Interruptor de tema (components/BotaoTema.tsx): a bolinha fica sobre o sol no claro e
+ * sobre a lua no escuro; o ícone em cima dela fica com a cor do botão principal.
+ * Usa animação (e não transição) porque o next-themes desliga as transições na troca.
+ * Ao abrir a página a duração é zero; depois do primeiro clique vira 280ms.
  */
-.botao-tema > svg {
-  grid-area: 1 / 1;
-  animation-duration: 0s;
-  animation-fill-mode: both;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+.botao-tema .tema-bolinha {
+  transform: translateX(0);
+  animation: tema-vai-claro 0s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
-.botao-tema[data-animar] > svg {
-  animation-duration: 450ms;
+.dark .botao-tema .tema-bolinha {
+  transform: translateX(27px);
+  animation-name: tema-vai-escuro;
 }
-.botao-tema .icone-sol {
-  animation-name: tema-entra;
+.botao-tema[data-animar] .tema-bolinha {
+  animation-duration: 280ms;
 }
-.botao-tema .icone-lua {
-  animation-name: tema-sai;
+.botao-tema .tema-sol { color: var(--btn-text); }
+.botao-tema .tema-lua { color: var(--subtle); }
+.dark .botao-tema .tema-sol { color: var(--subtle); }
+.dark .botao-tema .tema-lua { color: var(--btn-text); }
+@keyframes tema-vai-escuro {
+  from { transform: translateX(0); }
+  to { transform: translateX(27px); }
 }
-.dark .botao-tema .icone-sol {
-  animation-name: tema-sai-2;
-}
-.dark .botao-tema .icone-lua {
-  animation-name: tema-entra-2;
-}
-/* Pares iguais com nomes diferentes: trocar o nome é o que faz a animação recomeçar. */
-@keyframes tema-entra {
-  from { opacity: 0; transform: rotate(-90deg) scale(0.4); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes tema-entra-2 {
-  from { opacity: 0; transform: rotate(-90deg) scale(0.4); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes tema-sai {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: rotate(90deg) scale(0.4); }
-}
-@keyframes tema-sai-2 {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: rotate(90deg) scale(0.4); }
+@keyframes tema-vai-claro {
+  from { transform: translateX(27px); }
+  to { transform: translateX(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .botao-tema[data-animar] > svg {
+  .botao-tema[data-animar] .tema-bolinha {
     animation-duration: 1ms;
   }
 }

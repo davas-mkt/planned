@@ -28,7 +28,7 @@ export default function Inicio() {
     <>
       <header className="flex flex-col gap-4 md:flex-row md:items-end">
         <div className="flex-1">
-          <div className="mb-3 flex items-center pr-11 md:hidden">
+          <div className="mb-3 flex items-center pr-[72px] md:hidden">
             <span className="flex-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/marca/horizontal-principal.png" alt={cfg.nome} width={720} height={115} className="h-auto w-[124px] dark:hidden" />

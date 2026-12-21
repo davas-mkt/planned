@@ -42,7 +42,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Equipe e permissões (só no modo nuvem): tela /equipe para administradores (app/equipe/page.tsx). Adicionar pessoa com nome, cargo, tipo de acesso (Administrador ou Colaborador) e módulos liberados (lib/permissoes.ts, com atalhos Vendas/Produção/Financeiro). Duas formas de dar acesso: link de convite (vale 7 dias, uso único; a pessoa abre /convite?c=..., põe e-mail e cria a senha) ou criar a conta na hora com e-mail e senha. Na ficha da pessoa: editar, definir nova senha, desativar. O menu, a barra do celular e a tela Mais escondem o que a pessoa não pode ver; abrir a rota direto mostra "Você não tem acesso a esta área".
 - Banco: supabase/equipe.sql (colunas cargo, papel, permissoes, ativo, user_id na equipe; tabela convites; só admin lê a equipe toda e os convites; trava que impede ficar sem administrador). Função no servidor supabase/functions/equipe (Edge Function "equipe", Verify JWT desligado): ver-convite, aceitar-convite, criar-conta, alterar-senha. Administrador atual: joao@davas.com.
 - Limite conhecido: as permissões escondem e bloqueiam as telas, mas os dados são carregados inteiros para quem está na equipe. Quem tiver conhecimento técnico consegue ler os dados de módulos que não tem liberados. Para separar de verdade (por exemplo, esconder o financeiro de um montador), é preciso regras por tabela no banco.
-- Botão de tema alinhado à borda direita do conteúdo, no espaço acima do título (computador) e no topo da página (celular); rola junto com a página.
+- Botão de tema virou um interruptor (sol e lua lado a lado, bolinha desliza para o modo ativo), alinhado à borda direita do conteúdo, no espaço acima do título (computador) e ao lado da data no topo (celular); rola junto com a página.
 - Corrigido: link dentro de link nas listas do celular (erro de hidratação). Adicionado ícone da aba.
 - Menu lateral (desktop) e conteúdo rolam de forma independente: com o mouse no menu, só o menu rola; com o mouse no conteúdo, só o conteúdo. A rolagem do menu nunca passa para a página, mesmo quando ele chega ao fim ou cabe inteiro. Lógica no hook useRolagemSoNoMenu, em components/Sidebar.tsx.
 - Menu lateral se ajusta à altura da janela: os espaçamentos encolhem de forma contínua entre 840px (tamanho cheio) e 600px (compacto), então ele cabe inteiro em janelas de até ~590px de altura. Abaixo disso rola por conta própria. Valores nas variáveis --menu-* da classe .menu-lateral, em app/globals.css.
@@ -82,6 +82,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-21: logo diminuída também no menu lateral (116 px) e no topo da tela inicial do celular (124 px).
 - 2026-12-21: corrigido o primeiro acesso voltando a cada recarga (login fora da equipe); joao@davas.com liberado; nova tela "Acesso ainda não liberado".
 - 2026-12-21: tela Equipe (convite por link e criação de conta, cargo, permissões por módulo), tela de convite, menu filtrado por permissão; botão de tema alinhado ao conteúdo.
+- 2026-12-21: botão de tema vira interruptor visível com sol e lua (mais fácil de perceber).
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.
 - Sem travessão.
