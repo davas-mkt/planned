@@ -36,7 +36,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 
 ## Estado atual
 - Todas as telas funcionam de verdade: criar, editar, excluir, filtros, relatórios, PDF do orçamento.
-- Integração com Supabase pronta no código e testada com banco simulado. Falta criar o projeto real no Supabase e testar com ele (passo a passo no README, seção "Ligar o Supabase").
+- Supabase criado: projeto "planned" na organização DAVAS (sa-east-1, ref bqfevmkovrdsykacygoy), plano gratuito. Tabelas aplicadas e acesso restrito a quem está na tabela `equipe` (testado). Dados e passos no README, seção "Supabase".
 - Corrigido: link dentro de link nas listas do celular (erro de hidratação). Adicionado ícone da aba.
 - Menu lateral (desktop) e conteúdo rolam de forma independente: com o mouse no menu, só o menu rola; com o mouse no conteúdo, só o conteúdo. A rolagem do menu nunca passa para a página, mesmo quando ele chega ao fim ou cabe inteiro. Lógica no hook useRolagemSoNoMenu, em components/Sidebar.tsx.
 - Menu lateral se ajusta à altura da janela: os espaçamentos encolhem de forma contínua entre 840px (tamanho cheio) e 600px (compacto), então ele cabe inteiro em janelas de até ~590px de altura. Abaixo disso rola por conta própria. Valores nas variáveis --menu-* da classe .menu-lateral, em app/globals.css.
@@ -46,10 +46,11 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Botão de tema (components/BotaoTema.tsx) no canto superior direito: no computador fica fixo na margem direita, fora do conteúdo; no celular fica no topo da página e sobe ao rolar. Animação em app/globals.css (.botao-tema), só roda depois do primeiro clique. Saíram o seletor Claro/Escuro do menu lateral e o cartão Aparência da tela Mais.
 
 ## Próximos passos
-1. Criar o projeto no Supabase, rodar supabase/schema.sql, criar o login do dono e colocar as chaves no .env.local.
-2. Publicar na Vercel com as mesmas variáveis.
-3. Logo no Storage do Supabase (hoje vai como imagem pequena dentro da configuração).
-4. Faltam no Figma: versões mobile de Relatórios, Configurações e Ajuda, botão de tema e a tela de login.
+1. Criar o login do dono no Supabase e colocar o e-mail na tabela `equipe` (README > Supabase).
+2. Desligar o cadastro aberto no Supabase.
+3. Publicar na Vercel com as variáveis NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY e testar com dados reais.
+4. Logo no Storage do Supabase (hoje vai como imagem pequena dentro da configuração).
+5. Faltam no Figma: versões mobile de Relatórios, Configurações e Ajuda e a tela de login.
 
 ## Fluxo de trabalho (obrigatório)
 - Repositório oficial: https://github.com/davas-mkt/planned (branch main).
@@ -66,6 +67,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-04: campo de cliente com busca e botão "Adicionar" quando o cliente não existe (substitui o botão "Novo").
 - 2026-12-04: Compras sobe para o grupo de cima do menu, depois de Pedidos.
 - 2026-12-04: troca de tema vira um ícone animado no canto superior direito (sai do menu lateral e da tela Mais).
+- 2026-12-21: projeto Supabase criado, tabelas aplicadas, acesso restrito à lista da equipe.
 
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.

@@ -141,14 +141,43 @@ create index if not exists pedidos_cliente on pedidos (cliente_id);
 create index if not exists parcelas_pedido on parcelas (pedido_id);
 create index if not exists movimentacoes_material on movimentacoes (material_id);
 
--- Segurança: só quem fez login acessa. Sem login, nada é lido nem gravado.
+-- Segurança: só entra quem fez login E está na lista da equipe.
+-- Para dar acesso a alguém: crie o login em Authentication > Users e rode
+--   insert into equipe (email, nome) values ('email@exemplo.com', 'Nome');
+-- Para tirar o acesso: delete from equipe where email = 'email@exemplo.com';
+create table if not exists public.equipe (
+  email text primary key check (email = lower(email)),
+  nome text not null default '',
+  criado_em timestamptz not null default now()
+);
+alter table public.equipe enable row level security; -- sem regras: o app não lê esta tabela
+
+create schema if not exists privado; -- fora da API pública
+revoke all on schema privado from public, anon;
+grant usage on schema privado to authenticated;
+
+create or replace function privado.eh_da_equipe()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.equipe
+    where email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+  );
+$$;
+revoke all on function privado.eh_da_equipe() from public, anon;
+grant execute on function privado.eh_da_equipe() to authenticated;
+
 do $$
 declare t text;
 begin
   foreach t in array array['clientes','orcamentos','pedidos','parcelas','compromissos','despesas','materiais','movimentacoes','fornecedores','compras','config']
   loop
-    execute format('alter table %I enable row level security', t);
-    execute format('drop policy if exists "acesso da equipe" on %I', t);
-    execute format('create policy "acesso da equipe" on %I for all to authenticated using (true) with check (true)', t);
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists "acesso da equipe" on public.%I', t);
+    execute format('create policy "acesso da equipe" on public.%I for all to authenticated using ((select privado.eh_da_equipe())) with check ((select privado.eh_da_equipe()))', t);
   end loop;
 end $$;

@@ -18,14 +18,24 @@ Abra http://localhost:3000
 
 Os scripts usam `NODE_OPTIONS=--no-experimental-webstorage`, porque o Node 25+ cria um `localStorage` no servidor que quebra a geração das páginas.
 
-## Ligar o Supabase
+## Supabase
 
-1. Crie um projeto em supabase.com (região São Paulo).
-2. Em **SQL Editor > New query**, cole o arquivo `supabase/schema.sql` e clique em **Run**.
-3. Em **Authentication > Users > Add user**, crie o login do dono (e-mail e senha, marque "Auto Confirm User"). Repita para cada pessoa que vai usar.
-4. Em **Authentication > Sign In / Providers**, desligue "Allow new users to sign up" (só entra quem você cadastrou).
-5. Copie `.env.example` para `.env.local` e cole a URL e a chave `anon public` (Project Settings > API).
-6. `npm run dev`. Vai aparecer a tela de login. No primeiro acesso, escolha "Começar do zero" ou "Enviar os dados deste aparelho".
+Projeto **planned** na organização DAVAS (região São Paulo), já criado e com as tabelas de `supabase/schema.sql` aplicadas.
+
+- URL: `https://bqfevmkovrdsykacygoy.supabase.co`
+- Chave pública (publishable): `sb_publishable_OBTjjneY4QMtzt4vnBV7kA_i6zCk0us`
+
+As duas são públicas por natureza (vão para o navegador); quem protege os dados são as regras do banco.
+
+**Dar acesso a uma pessoa**
+1. Supabase > **Authentication > Users > Add user > Create new user**: e-mail, senha e "Auto Confirm User".
+2. Supabase > **SQL Editor**: `insert into equipe (email, nome) values ('email@exemplo.com', 'Nome');`
+
+Sem o passo 2 a pessoa entra, mas não vê nem grava nada. Para tirar o acesso: `delete from equipe where email = '...';`
+
+**Desligar o cadastro aberto**: Authentication > Sign In / Providers > desmarcar "Allow new users to sign up".
+
+**Ligar o sistema ao banco**: cadastre `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` (com os valores acima) na Vercel (Settings > Environment Variables) ou num `.env.local` para rodar no computador. Sem elas o sistema abre no modo de teste. No primeiro acesso, escolha "Começar do zero" ou "Enviar os dados deste aparelho".
 
 Como funciona: o app carrega todas as tabelas ao entrar e, a cada alteração, compara com o último estado salvo e grava só o que mudou (`lib/nuvem.ts`). Ao voltar para a aba, recarrega para pegar o que foi feito em outro aparelho. Se a gravação falhar, aparece um aviso com "Tentar de novo". Na hora de publicar (Vercel), cadastre as mesmas duas variáveis lá.
 
