@@ -153,6 +153,12 @@ export function temMudanca(m: Mudancas) {
   return Boolean(m.config) || Object.keys(m.upserts).length > 0 || Object.keys(m.exclusoes).length > 0;
 }
 
+/** O banco recusou por falta de permissão: o login não está na tabela equipe. */
+export function semPermissao(e: unknown) {
+  const err = e as { code?: string; message?: string } | null;
+  return err?.code === "42501" || /row-level security|permission denied/i.test(err?.message ?? "");
+}
+
 export async function gravar(m: Mudancas) {
   const sb = supabase();
   if (m.config) {

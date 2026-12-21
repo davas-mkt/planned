@@ -9,8 +9,8 @@ import type { Cliente, Compra, Compromisso, Config, DB, Despesa, Fornecedor, Mat
 import { criarSeed, VERSAO_DB } from "./seed";
 import { hoje, uid } from "./format";
 import { etapaFinal, gerarParcelas, numeroFmt, proximoNumero, valorCompra, type PlanoPagamento } from "./regras";
-import { carregar, dbVazio, diferencas, gravar, nuvemAtiva, supabase, temMudanca } from "./nuvem";
-import { BancoVazio, ErroCarregar, Login, NovaSenha } from "@/components/Login";
+import { carregar, dbVazio, diferencas, gravar, nuvemAtiva, semPermissao, supabase, temMudanca } from "./nuvem";
+import { BancoVazio, ErroCarregar, Login, NovaSenha, SemAcesso } from "@/components/Login";
 
 const CHAVE = "planned:db";
 
@@ -65,7 +65,7 @@ function ProviderLocal({ children }: { children: ReactNode }) {
 
 /* ---------- Modo nuvem: Supabase com login ---------- */
 
-type Fase = "verificando" | "login" | "novaSenha" | "carregando" | "vazio" | "erro" | "pronto";
+type Fase = "verificando" | "login" | "novaSenha" | "carregando" | "vazio" | "semAcesso" | "erro" | "pronto";
 
 function ProviderNuvem({ children }: { children: ReactNode }) {
   const [fase, setFase] = useState<Fase>("verificando");
@@ -197,15 +197,24 @@ function ProviderNuvem({ children }: { children: ReactNode }) {
   if (fase === "login") return <Login onEntrou={abrir} />;
   if (fase === "novaSenha") return <NovaSenha onPronto={abrir} />;
   if (fase === "erro") return <ErroCarregar onTentar={abrir} onSair={sair} />;
+  if (fase === "semAcesso") return <SemAcesso email={usuario ?? ""} onTentar={abrir} onSair={sair} />;
   if (fase === "vazio")
     return (
       <BancoVazio
         temLocal={Boolean(lerLocal())}
-        onEscolher={(usarLocal) => {
-          // base vazia (e sem config): a primeira gravação envia tudo, inclusive os Dados da Planned.
-          base.current = { ...dbVazio(), config: {} as Config };
-          setDb(usarLocal ? (lerLocal() ?? dbVazio()) : { ...dbVazio(), config: { ...dbVazio().config } });
-          setFase("pronto");
+        onEscolher={async (usarLocal) => {
+          // Grava na hora (inclusive os Dados da Planned) antes de abrir o app. Se o banco recusar,
+          // o login não está liberado na equipe: mostra isso em vez de voltar para esta tela a cada recarga.
+          const novo = usarLocal ? (lerLocal() ?? dbVazio()) : dbVazio();
+          try {
+            await gravar(diferencas({ ...dbVazio(), config: {} as Config }, novo));
+            base.current = novo;
+            setDb(novo);
+            setFase("pronto");
+          } catch (e) {
+            console.error(e);
+            setFase(semPermissao(e) ? "semAcesso" : "erro");
+          }
         }}
       />
     );

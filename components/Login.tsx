@@ -441,17 +441,44 @@ export function ErroCarregar({ onTentar, onSair }: { onTentar: () => void; onSai
   );
 }
 
-export function BancoVazio({ temLocal, onEscolher }: { temLocal: boolean; onEscolher: (usarLocal: boolean) => void }) {
+export function SemAcesso({ email, onTentar, onSair }: { email: string; onTentar: () => void; onSair: () => void }) {
+  return (
+    <Moldura>
+      <div className="flex flex-col gap-5">
+        <Titulo titulo="Acesso ainda não liberado" sub="Seu login funcionou, mas este e-mail ainda não foi liberado para ver os dados da Planned." />
+        {email && (
+          <div className="rounded-lg border border-line bg-surface px-3.5 py-3 text-[15px] text-ink">
+            <span className="text-muted">Login: </span>
+            {email}
+          </div>
+        )}
+        <p className="text-[14px] text-muted">Peça ao responsável pelo sistema para liberar este e-mail. Depois, toque em “Tentar de novo”.</p>
+        <BotaoPrincipal type="button" onClick={onTentar}>
+          Tentar de novo
+        </BotaoPrincipal>
+        <BotaoSecundario onClick={onSair}>Sair</BotaoSecundario>
+      </div>
+    </Moldura>
+  );
+}
+
+export function BancoVazio({ temLocal, onEscolher }: { temLocal: boolean; onEscolher: (usarLocal: boolean) => Promise<void> }) {
+  const [enviando, setEnviando] = useState<null | "zero" | "local">(null);
+  const escolher = async (usarLocal: boolean) => {
+    setEnviando(usarLocal ? "local" : "zero");
+    await onEscolher(usarLocal);
+    setEnviando(null);
+  };
   return (
     <Moldura>
       <div className="flex flex-col gap-5">
         <Titulo titulo="Primeiro acesso" sub="O banco ainda está vazio. Como você quer começar?" />
-        <BotaoPrincipal type="button" onClick={() => onEscolher(false)}>
-          Começar do zero
+        <BotaoPrincipal type="button" carregando={enviando === "zero"} disabled={enviando !== null} onClick={() => escolher(false)}>
+          {enviando === "zero" ? "Preparando…" : "Começar do zero"}
         </BotaoPrincipal>
         {temLocal && (
           <>
-            <BotaoSecundario onClick={() => onEscolher(true)}>Enviar os dados deste aparelho</BotaoSecundario>
+            <BotaoSecundario onClick={() => !enviando && escolher(true)}>{enviando === "local" ? "Enviando…" : "Enviar os dados deste aparelho"}</BotaoSecundario>
             <p className="text-[13px] text-subtle">Leva para o banco tudo o que foi cadastrado neste navegador no modo de teste, inclusive os dados de exemplo.</p>
           </>
         )}

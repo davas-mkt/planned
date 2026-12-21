@@ -37,7 +37,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 ## Estado atual
 - Todas as telas funcionam de verdade: criar, editar, excluir, filtros, relatórios, PDF do orçamento.
 - Supabase criado: projeto "planned" na organização DAVAS (sa-east-1, ref bqfevmkovrdsykacygoy), plano gratuito. Tabelas aplicadas e acesso restrito a quem está na tabela `equipe` (testado). Dados e passos no README, seção "Supabase".
-- Tela de login com visual próprio (components/Login.tsx): tela dividida, à esquerda a prancha escura com o desenho técnico de um guarda-roupa que se traça ao abrir, à direita o formulário. Tem mostrar senha, aviso de Caps Lock, lembra o último e-mail, "Esqueci minha senha" em tela própria e "Criar nova senha" ao abrir o link de recuperação. As telas de erro e primeiro acesso usam a mesma moldura.
+- Tela de login com visual próprio (components/Login.tsx): tela dividida, à esquerda a prancha escura com o desenho técnico de um guarda-roupa que se traça ao abrir, à direita o formulário. Tem mostrar senha, aviso de Caps Lock, lembra o último e-mail, "Esqueci minha senha" em tela própria e "Criar nova senha" ao abrir o link de recuperação. As telas de erro e primeiro acesso usam a mesma moldura. No primeiro acesso, a escolha é gravada na hora; se o banco recusar (login fora da tabela `equipe`), aparece a tela "Acesso ainda não liberado" com o e-mail, em vez de voltar ao primeiro acesso a cada recarga.
 - Logo da Planned aplicada (arquivos do Drive: Clientes > P > Planned > Identidade Visual > Logo > Sem fundo, recortados em public/marca/): vertical clara no menu lateral e no login; horizontal no topo da tela inicial do celular (principal no claro, clara no escuro); vertical principal como logo padrão do PDF do orçamento (config.logo, dá para trocar em Configurações); símbolo da marca como ícone da aba e da tela inicial do celular (app/icon.png e app/apple-icon.png).
 - Corrigido: link dentro de link nas listas do celular (erro de hidratação). Adicionado ícone da aba.
 - Menu lateral (desktop) e conteúdo rolam de forma independente: com o mouse no menu, só o menu rola; com o mouse no conteúdo, só o conteúdo. A rolagem do menu nunca passa para a página, mesmo quando ele chega ao fim ou cabe inteiro. Lógica no hook useRolagemSoNoMenu, em components/Sidebar.tsx.
@@ -48,7 +48,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Botão de tema (components/BotaoTema.tsx) no canto superior direito: no computador fica fixo na margem direita, fora do conteúdo; no celular fica no topo da página e sobe ao rolar. Animação em app/globals.css (.botao-tema), só roda depois do primeiro clique. Saíram o seletor Claro/Escuro do menu lateral e o cartão Aparência da tela Mais.
 
 ## Próximos passos
-1. Criar o login do dono no Supabase e colocar o e-mail na tabela `equipe` (README > Supabase).
+1. Equipe liberada até agora: joao@davas.com. Cada novo login precisa ser criado no Supabase e o e-mail colocado na tabela `equipe` (README > Supabase).
 2. Desligar o cadastro aberto no Supabase.
 3. Publicar na Vercel com as variáveis NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY e testar com dados reais.
 4. Com o endereço da Vercel definido, colocar ele no Supabase em Authentication > URL Configuration > Site URL (senão o link de "Esqueci minha senha" aponta para o lugar errado).
@@ -76,6 +76,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-21: logo da Planned no menu, no login, no celular, no PDF e no ícone da aba.
 - 2026-12-21: logo da tela de login diminuída (150 px no computador, 108 px no celular).
 - 2026-12-21: logo diminuída também no menu lateral (116 px) e no topo da tela inicial do celular (124 px).
+- 2026-12-21: corrigido o primeiro acesso voltando a cada recarga (login fora da equipe); joao@davas.com liberado; nova tela "Acesso ainda não liberado".
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.
 - Sem travessão.
