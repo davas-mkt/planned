@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAbrir } from "@/lib/abrir";
 import { ArrowDownUp, Pencil } from "lucide-react";
 import { Button, Filters, IconButton, MobileList, Modal, PageHeader, Pill, SmallButton, Table, Two, ViewTabs, type Vista } from "@/components/ui";
 import { CATEGORIAS_MATERIAL, MaterialModal, MovimentacaoModal } from "@/components/forms";
@@ -36,6 +37,10 @@ export default function Estoque() {
   const [filtro, setFiltro] = useState<Filtro>("Todos");
   const [busca, setBusca] = useState("");
   const [modal, setModal] = useState<{ t: "novo" } | { t: "editar"; m: Material } | { t: "mov"; id?: string } | { t: "hist"; m: Material } | null>(null);
+  useAbrir("/estoque", (id) => {
+    const m = db.materiais.find((x) => x.id === id);
+    if (m) setModal({ t: "hist", m });
+  });
 
   const passa = (m: Material, f: Filtro) => (f === "Todos" ? true : f === "Acabando" ? materialAcabando(m) : m.categoria === f);
   const lista = db.materiais.filter((m) => passa(m, filtro) && bate(busca, m.nome, m.detalhe)).sort((a, b) => Number(materialAcabando(b)) - Number(materialAcabando(a)) || a.nome.localeCompare(b.nome));

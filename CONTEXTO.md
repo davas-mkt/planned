@@ -43,6 +43,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Banco: supabase/equipe.sql (colunas cargo, papel, permissoes, ativo, user_id na equipe; tabela convites; só admin lê a equipe toda e os convites; trava que impede ficar sem administrador). Função no servidor supabase/functions/equipe (Edge Function "equipe", Verify JWT desligado): ver-convite, aceitar-convite, criar-conta, alterar-senha. Administrador atual: joao@davas.com.
 - Limite conhecido: as permissões escondem e bloqueiam as telas, mas os dados são carregados inteiros para quem está na equipe. Quem tiver conhecimento técnico consegue ler os dados de módulos que não tem liberados. Para separar de verdade (por exemplo, esconder o financeiro de um montador), é preciso regras por tabela no banco.
 - Botão de tema virou um interruptor (sol e lua lado a lado, bolinha desliza para o modo ativo), alinhado à borda direita do conteúdo, no espaço acima do título (computador) e ao lado da data no topo (celular); rola junto com a página.
+- Busca geral (components/Busca.tsx, motor em lib/busca.ts): abre com ⌘K / Ctrl+K, pelo botão "Buscar" do menu lateral ou pela lupa no topo do celular. Procura em clientes (nome, telefone, bairro), orçamentos e pedidos (número, título, cliente), compras, fornecedores e materiais; ignora acentos e maiúsculas; setas e Enter. Sem texto, mostra ações rápidas e atalhos para os módulos. Respeita as permissões. Compra, fornecedor e material abrem a janela do item na tela certa (lib/abrir.ts: ?abrir=<id> ou evento quando já está na tela).
 - Corrigido: link dentro de link nas listas do celular (erro de hidratação). Adicionado ícone da aba.
 - Menu lateral (desktop) e conteúdo rolam de forma independente: com o mouse no menu, só o menu rola; com o mouse no conteúdo, só o conteúdo. A rolagem do menu nunca passa para a página, mesmo quando ele chega ao fim ou cabe inteiro. Lógica no hook useRolagemSoNoMenu, em components/Sidebar.tsx.
 - Menu lateral se ajusta à altura da janela: os espaçamentos encolhem de forma contínua entre 840px (tamanho cheio) e 600px (compacto), então ele cabe inteiro em janelas de até ~590px de altura. Abaixo disso rola por conta própria. Valores nas variáveis --menu-* da classe .menu-lateral, em app/globals.css.
@@ -83,6 +84,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-21: corrigido o primeiro acesso voltando a cada recarga (login fora da equipe); joao@davas.com liberado; nova tela "Acesso ainda não liberado".
 - 2026-12-21: tela Equipe (convite por link e criação de conta, cargo, permissões por módulo), tela de convite, menu filtrado por permissão; botão de tema alinhado ao conteúdo.
 - 2026-12-21: botão de tema vira interruptor visível com sol e lua (mais fácil de perceber).
+- 2026-12-21: busca geral (⌘K / Ctrl+K) em clientes, orçamentos, pedidos, compras, fornecedores e materiais.
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.
 - Sem travessão.

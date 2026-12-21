@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { Pronto, StoreProvider } from "@/lib/store";
 import { AvisoErroSalvar } from "@/components/Conta";
 import { BotaoTema } from "@/components/BotaoTema";
+import { BotaoBuscaCelular, BuscaGeral } from "@/components/Busca";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -31,13 +32,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div className="relative mx-auto flex max-w-[1240px] flex-col gap-4 md:gap-6">
                   {/* Botão de tema alinhado à borda direita do conteúdo (mesma linha dos cards e botões),
                       centralizado no espaço acima do título. Sobe junto ao rolar. */}
-                  <BotaoTema className="absolute -top-1.5 right-0 z-30 md:-top-9" />
+                  <div className="absolute -top-1.5 right-0 z-30 flex items-center gap-2 md:-top-9">
+                    <BotaoBuscaCelular />
+                    <BotaoTema className="relative" />
+                  </div>
                   <Pronto>{children}</Pronto>
                 </div>
               </main>
             </div>
             <BottomNav />
             <AvisoErroSalvar />
+            <BuscaGeral />
           </StoreProvider>
         </ThemeProvider>
       </body>

@@ -7,6 +7,7 @@ import { navGestao, navPrincipal, navRodape, isActive, type NavItem } from "@/li
 import { useBadges } from "./useBadges";
 import { useDBTalvez, usePode } from "@/lib/store";
 import { StatusSalvo } from "./Conta";
+import { BotaoBuscaMenu } from "./Busca";
 
 function Item({ item, active, badge }: { item: NavItem; active: boolean; badge?: number }) {
   const Icon = item.icon;
@@ -72,6 +73,9 @@ export function Sidebar() {
       <div className="px-3 pb-(--menu-topo-pb)">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/marca/vertical-claro.png" alt={config?.nome ?? "Planned"} width={720} height={358} className="h-auto w-[116px]" />
+      </div>
+      <div className="pb-(--menu-topo-pb)">
+        <BotaoBuscaMenu />
       </div>
       <nav aria-label="Menu principal" className="flex flex-1 flex-col gap-(--menu-gap)">
         {principal.map((i) => (

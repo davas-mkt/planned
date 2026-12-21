@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAbrir } from "@/lib/abrir";
 import { Truck } from "lucide-react";
 import { Button, Field, Filters, Input, MobileList, Modal, PageHeader, Pill, SmallButton, Table, Two, ViewTabs, type Vista } from "@/components/ui";
 import { Confirmar } from "@/components/forms";
@@ -20,6 +21,10 @@ export default function Compras() {
   const [filtro, setFiltro] = useState<Filtro>("Todas");
   const [busca, setBusca] = useState("");
   const [receber, setReceber] = useState<Compra | null>(null);
+  useAbrir("/compras", (id) => {
+    const c = db.compras.find((x) => x.id === id);
+    if (c) setReceber(c);
+  });
   const T = hoje();
 
   const forn = (id: string) => db.fornecedores.find((f) => f.id === id);

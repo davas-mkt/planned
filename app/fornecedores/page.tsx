@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAbrir } from "@/lib/abrir";
 import { MessageCircle } from "lucide-react";
 import { Button, IconButton, MobileList, PageHeader, Table, Two } from "@/components/ui";
 import { FornecedorModal } from "@/components/forms";
@@ -12,6 +13,10 @@ import type { Fornecedor } from "@/lib/types";
 export default function Fornecedores() {
   const db = useDB();
   const [modal, setModal] = useState<{ f?: Fornecedor } | null>(null);
+  useAbrir("/fornecedores", (id) => {
+    const f = db.fornecedores.find((x) => x.id === id);
+    if (f) setModal({ f });
+  });
   const lista = [...db.fornecedores].sort((a, b) => a.nome.localeCompare(b.nome));
   const resumo = (id: string) => {
     const cs = db.compras.filter((c) => c.fornecedorId === id).sort((a, b) => b.data.localeCompare(a.data));
