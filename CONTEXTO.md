@@ -56,12 +56,10 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Botão de tema (components/BotaoTema.tsx) no canto superior direito: no computador fica fixo na margem direita, fora do conteúdo; no celular fica no topo da página e sobe ao rolar. Animação em app/globals.css (.botao-tema), só roda depois do primeiro clique. Saíram o seletor Claro/Escuro do menu lateral e o cartão Aparência da tela Mais.
 
 ## Próximos passos
-1. Testar a Equipe de ponta a ponta na Vercel: gerar um convite, abrir o link em outra janela anônima, criar o acesso; criar uma conta direto; trocar senha; desativar.
-2. Publicar na Vercel com as variáveis NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY e testar com dados reais.
-- Antes de colocar em uso de verdade: apagar os dados de exemplo do banco (28 clientes fictícios e tudo ligado a eles), mantendo equipe e config. Decisão de 2026-12-21: manter por enquanto, sistema em teste e desenvolvimento.
-3. Com o endereço da Vercel definido, colocar ele no Supabase em Authentication > URL Configuration > Site URL (senão o link de "Esqueci minha senha" aponta para o lugar errado).
-4. Logo no Storage do Supabase (hoje vai como imagem pequena dentro da configuração).
-5. Faltam no Figma: versões mobile de Relatórios, Configurações e Ajuda e a tela de login (já existe no código).
+1. Testar a Equipe de ponta a ponta na Vercel (https://planned-pi.vercel.app): gerar um convite, abrir o link numa janela anônima e criar o acesso; criar uma conta direto; trocar senha; desativar.
+2. Em Configurações, trocar os dados fictícios da empresa (WhatsApp, e-mail, endereço) e reenviar a logo para testar o Storage.
+3. Antes de colocar em uso de verdade: apagar os dados de exemplo do banco (28 clientes fictícios e tudo ligado a eles), mantendo equipe e config. Decisão de 2026-12-21: manter por enquanto, sistema em teste e desenvolvimento.
+4. Faltam no Figma: versões mobile de Relatórios, Configurações e Ajuda e a tela de login (já existe no código).
 
 ## Fluxo de trabalho (obrigatório)
 - Repositório oficial: https://github.com/davas-mkt/planned (branch main).
