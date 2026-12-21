@@ -12,8 +12,8 @@ import { etapaFinal, gerarParcelas, numeroFmt, proximoNumero, valorCompra, type 
 import { carregar, dbVazio, diferencas, gravar, nuvemAtiva, semPermissao, supabase, temMudanca } from "./nuvem";
 import { AceitarConvite, BancoVazio, ErroCarregar, Login, NovaSenha, SemAcesso } from "@/components/Login";
 import { carregarPerfil } from "./equipe";
-import { PERFIL_LOCAL, podeRota, primeiraRota, type Perfil } from "./permissoes";
-import { usePathname, useRouter } from "next/navigation";
+import { PERFIL_LOCAL, podeRota, type Perfil } from "./permissoes";
+import { usePathname } from "next/navigation";
 import { SemPermissao } from "@/components/SemPermissao";
 
 const CHAVE = "planned:db";
@@ -270,15 +270,9 @@ export function useConta() {
 export function Pronto({ children }: { children: ReactNode }) {
   const { db, perfil } = useCtx();
   const pathname = usePathname();
-  const router = useRouter();
   const liberado = podeRota(perfil, pathname);
-  // Sem acesso ao Início: abre direto no primeiro módulo liberado.
-  const desviar = Boolean(db) && pathname === "/" && !liberado;
-  useEffect(() => {
-    if (desviar) router.replace(primeiraRota(perfil));
-  }, [desviar, perfil, router]);
-  if (!db || desviar) return <div className="py-24 text-center text-sm text-muted">Carregando…</div>;
-  if (!liberado) return <SemPermissao voltar={primeiraRota(perfil)} />;
+  if (!db) return <div className="py-24 text-center text-sm text-muted">Carregando…</div>;
+  if (!liberado) return <SemPermissao voltar="/" />;
   return <>{children}</>;
 }
 

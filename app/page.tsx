@@ -2,11 +2,19 @@
 
 import Link from "next/link";
 import { Button, Card, CardHead, KpiGrid, Pill } from "@/components/ui";
-import { useDB } from "@/lib/store";
+import { useConta, useDB } from "@/lib/store";
+import { pode } from "@/lib/permissoes";
+import { MeuDia } from "@/components/MeuDia";
 import { addDias, brl, DIAS_LONGOS, diffDias, fmtDiaMes, fmtDiaSemana, haQuanto, hoje, inicioSemana, parseIso, plural, saudacao } from "@/lib/format";
 import { dataPrevistaParcela, etapaTone, itensAgenda, pedidoAberto, pedidoAtrasado, situacaoParcela, textoEntrega } from "@/lib/regras";
 
+/** Quem tem o Início liberado vê o painel completo; os demais veem o "Meu dia". */
 export default function Inicio() {
+  const { perfil } = useConta();
+  return pode(perfil, "inicio") ? <Painel /> : <MeuDia />;
+}
+
+function Painel() {
   const db = useDB();
   const cfg = db.config;
   const T = hoje();

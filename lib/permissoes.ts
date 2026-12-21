@@ -58,8 +58,9 @@ const LIVRES = ["/ajuda", "/mais", "/convite"];
 const EXTRAS: Record<string, Modulo> = { "/fornecedores": "compras" };
 
 export function moduloDaRota(pathname: string): Modulo | "equipe" | null {
-  if (pathname === "/") return "inicio";
-  if (pathname.startsWith("/equipe")) return "equipe";
+  // A tela inicial é de todos: sem o módulo Início, ela mostra o "Meu dia".
+  if (pathname === "/") return null;
+  if (pathname.startsWith("/equipe") || pathname.startsWith("/historico")) return "equipe";
   if (LIVRES.some((r) => pathname.startsWith(r))) return null;
   for (const [rota, m] of Object.entries(EXTRAS)) if (pathname.startsWith(rota)) return m;
   const m = MODULOS.find((x) => x.href !== "/" && pathname.startsWith(x.href));

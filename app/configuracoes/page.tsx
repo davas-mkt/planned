@@ -6,11 +6,12 @@ import { Button, Card, CardHead, Field, IconButton, Input, LinkButton, PageHeade
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Confirmar } from "@/components/forms";
 import { useAcoes, useConta, useDB } from "@/lib/store";
+import { apagarLogo, enviarLogo } from "@/lib/nuvem";
 import { CartaoConta } from "@/components/Conta";
 import { parseNum } from "@/lib/format";
 import type { Config } from "@/lib/types";
 
-/** Reduz a imagem para caber no armazenamento do navegador. */
+/** Modo de teste: reduz a imagem para caber no armazenamento do navegador. */
 function lerLogo(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -38,6 +39,8 @@ export default function Configuracoes() {
   const [salvo, setSalvo] = useState(false);
   const [novaEtapa, setNovaEtapa] = useState("");
   const [novaForma, setNovaForma] = useState("");
+  const [enviandoLogo, setEnviandoLogo] = useState(false);
+  const [erroLogo, setErroLogo] = useState("");
   const [resetar, setResetar] = useState(false);
   // Nome original de cada etapa (null = nova), para renomear sem perder os pedidos.
   const [orig, setOrig] = useState<(string | null)[]>(db.config.etapas);
@@ -65,6 +68,8 @@ export default function Configuracoes() {
       margemPadrao: Math.min(95, Math.max(0, parseNum(num.margem))),
       sinalPadrao: Math.min(100, Math.max(0, parseNum(num.sinal))),
     }, renomear);
+    // Logo trocada ou removida: apaga a antiga do armazenamento (a nova fica).
+    if (modo === "nuvem" && db.config.logo && db.config.logo !== f.logo) apagarLogo(db.config.logo).catch(() => null);
     setSalvo(true);
   };
 
@@ -103,22 +108,35 @@ export default function Configuracoes() {
               )}
               <div className="flex-1">
                 <div className="text-[15px] font-medium">Logo</div>
-                <div className="hidden text-[13px] text-muted md:block">PNG ou JPG, fundo transparente de preferência</div>
+                <div className="hidden text-[13px] text-muted md:block">PNG, JPG ou WebP, fundo transparente de preferência</div>
+                {erroLogo && <div className="text-[13px] text-red">{erroLogo}</div>}
                 {f.logo && <LinkButton onClick={() => set("logo", undefined)}>Remover</LinkButton>}
               </div>
               <input
                 ref={fileRef}
                 type="file"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/webp"
                 className="hidden"
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
-                  if (file) set("logo", await lerLogo(file));
                   e.target.value = "";
+                  if (!file) return;
+                  setErroLogo("");
+                  // Com banco: vai para o armazenamento do Supabase em boa resolução.
+                  // Modo de teste: imagem pequena dentro das configurações, no navegador.
+                  if (modo === "nuvem") {
+                    setEnviandoLogo(true);
+                    try {
+                      set("logo", await enviarLogo(file));
+                    } catch {
+                      setErroLogo("Não foi possível enviar a logo. Use PNG, JPG ou WebP de até 3 MB.");
+                    }
+                    setEnviandoLogo(false);
+                  } else set("logo", await lerLogo(file));
                 }}
               />
-              <Button variant="secondary" icon={Upload} onClick={() => fileRef.current?.click()}>
-                Trocar
+              <Button variant="secondary" icon={Upload} onClick={() => fileRef.current?.click()} disabled={enviandoLogo}>
+                {enviandoLogo ? "Enviando…" : "Trocar"}
               </Button>
             </div>
             <div className="grid gap-3.5 md:grid-cols-2">

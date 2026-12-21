@@ -27,6 +27,8 @@ Projeto **planned** na organização DAVAS (região São Paulo), já criado e co
 
 As duas são públicas por natureza (vão para o navegador); quem protege os dados são as regras do banco.
 
+**Arquivos SQL, na ordem**: `schema.sql`, `equipe.sql`, `historico.sql`, `storage.sql` (todos já aplicados no projeto "planned").
+
 **Dar acesso a uma pessoa**: pelo próprio sistema, em **Equipe** (só administradores). Dá para gerar um link de convite (a pessoa cria e-mail e senha) ou criar a conta na hora. Precisa do `supabase/equipe.sql` aplicado e da Edge Function `equipe` publicada (pasta `supabase/functions/equipe`, com "Verify JWT" desligado).
 
 **Link de "Esqueci minha senha"**: em Authentication > URL Configuration, coloque em "Site URL" o endereço onde o sistema roda (o da Vercel). O link do e-mail leva para lá e abre a tela "Criar nova senha".

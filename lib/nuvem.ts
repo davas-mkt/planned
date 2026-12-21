@@ -178,3 +178,44 @@ export async function gravar(m: Mudancas) {
     if (error) throw error;
   }
 }
+
+/* ---------- Arquivos (Supabase Storage) ---------- */
+
+/**
+ * Envia a logo para a pasta pública "marca" e devolve o endereço dela.
+ * A imagem é reduzida para no máximo 1200 px (boa para PDF e tela) e salva em PNG,
+ * mantendo o fundo transparente. Cada envio vira um arquivo novo, para o navegador
+ * não mostrar a logo antiga guardada em cache.
+ */
+export async function enviarLogo(file: File): Promise<string> {
+  const png = await reduzirImagem(file, 1200);
+  const caminho = `logo-${Date.now()}.png`;
+  const sb = supabase();
+  const { error } = await sb.storage.from("marca").upload(caminho, png, { contentType: "image/png", cacheControl: "31536000", upsert: false });
+  if (error) throw error;
+  return sb.storage.from("marca").getPublicUrl(caminho).data.publicUrl;
+}
+
+/** Apaga do armazenamento uma logo antiga (só se for da pasta "marca"). */
+export async function apagarLogo(url: string | undefined) {
+  const marca = "/storage/v1/object/public/marca/";
+  if (!url || !url.includes(marca)) return;
+  await supabase().storage.from("marca").remove([url.split(marca)[1]]);
+}
+
+function reduzirImagem(file: File, max: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * k);
+      cv.height = Math.round(img.height * k);
+      cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height);
+      globalThis.URL.revokeObjectURL(img.src);
+      cv.toBlob((b) => (b ? resolve(b) : reject(new Error("Não foi possível ler a imagem."))), "image/png");
+    };
+    img.onerror = () => reject(new Error("Arquivo de imagem inválido."));
+    img.src = globalThis.URL.createObjectURL(file);
+  });
+}

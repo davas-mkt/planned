@@ -1,5 +1,6 @@
 "use client";
 
+import { HistoricoDoItem } from "@/components/Historico";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -150,6 +151,7 @@ export default function OrcamentoDetalhe() {
               </Button>
             )}
           </Card>
+          <HistoricoDoItem tabela="orcamentos" id={o.id} />
         </div>
       </div>
 

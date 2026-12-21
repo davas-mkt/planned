@@ -1,5 +1,6 @@
 "use client";
 
+import { HistoricoDoItem } from "@/components/Historico";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -238,6 +239,8 @@ export default function PedidoDetalhe() {
               </div>
             ))}
           </Card>
+
+          <HistoricoDoItem tabela="pedidos" id={p.id} />
 
           <Button variant="danger" icon={Trash2} onClick={() => setModal({ t: "excluir" })}>
             Excluir pedido

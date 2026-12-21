@@ -12,6 +12,7 @@ import {
   Settings,
   CircleHelp,
   UserCog,
+  History,
   type LucideIcon,
 } from "lucide-react";
 
@@ -35,6 +36,7 @@ export const navGestao: NavItem[] = [
 
 export const navRodape: NavItem[] = [
   { href: "/equipe", label: "Equipe", icon: UserCog },
+  { href: "/historico", label: "Histórico", icon: History },
   { href: "/configuracoes", label: "Configurações", icon: Settings },
   { href: "/ajuda", label: "Ajuda", icon: CircleHelp },
 ];
