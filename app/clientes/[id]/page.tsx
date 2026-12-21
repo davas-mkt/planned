@@ -7,13 +7,15 @@ import { CalendarPlus, FileText, MessageCircle, Package, Trash2 } from "lucide-r
 import { Button, Card, CardHead, Info, KpiGrid, LinkButton, PageHeader, Pill } from "@/components/ui";
 import { ClienteModal, CompromissoModal, Confirmar, PagamentoModal } from "@/components/forms";
 import { NaoEncontrado } from "@/components/NaoEncontrado";
-import { useAcoes, useDB } from "@/lib/store";
+import { useAcoes, useDB, usePode, useVePagamentos } from "@/lib/store";
 import { brl, fmtData, fmtDataCompleta, fmtDiaSemana, hoje, linkWhatsApp } from "@/lib/format";
 import { etapaTone, numeroFmt, orcamentoTone, parcelaTone, situacaoParcela, tipoTone } from "@/lib/regras";
 import type { Parcela } from "@/lib/types";
 
 export default function ClienteDetalhe() {
   const { id } = useParams<{ id: string }>();
+  const podeRota = usePode();
+  const vePagamentos = useVePagamentos();
   const db = useDB();
   const acoes = useAcoes();
   const router = useRouter();
@@ -44,9 +46,11 @@ export default function ClienteDetalhe() {
             <Button icon={FileText} href={`/orcamentos/novo?cliente=${c.id}`}>
               Novo orçamento
             </Button>
-            <Button variant="secondary" icon={Package} href={`/pedidos/novo?cliente=${c.id}`}>
-              Novo pedido
-            </Button>
+            {podeRota("/pedidos/novo") && vePagamentos && (
+              <Button variant="secondary" icon={Package} href={`/pedidos/novo?cliente=${c.id}`}>
+                Novo pedido
+              </Button>
+            )}
             {c.telefone && (
               <Button variant="secondary" icon={MessageCircle} href={linkWhatsApp(c.telefone)} external>
                 WhatsApp

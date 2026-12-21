@@ -12,7 +12,7 @@ import { useDBTalvez, useConta } from "@/lib/store";
 import { buscar, type Resultado } from "@/lib/busca";
 import { pedirAbrir } from "@/lib/abrir";
 import { navGestao, navPrincipal, navRodape } from "@/lib/nav";
-import { MODULOS, podeRota, type Modulo } from "@/lib/permissoes";
+import { MODULOS, podeRota, vePagamentos, type Modulo } from "@/lib/permissoes";
 
 const EVENTO = "planned:buscar";
 
@@ -25,9 +25,9 @@ const ehMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(n
 
 type Item = { chave: string; titulo: string; sub?: string; icone?: LucideIcon; grupo: string; href: string; abrir?: string };
 
-const ACOES: { titulo: string; href: string; icone: LucideIcon; modulo: Modulo }[] = [
+const ACOES: { titulo: string; href: string; icone: LucideIcon; modulo: Modulo; pagamentos?: boolean }[] = [
   { titulo: "Novo orçamento", href: "/orcamentos/novo", icone: FilePlus2, modulo: "orcamentos" },
-  { titulo: "Novo pedido", href: "/pedidos/novo", icone: PackagePlus, modulo: "pedidos" },
+  { titulo: "Novo pedido", href: "/pedidos/novo", icone: PackagePlus, modulo: "pedidos", pagamentos: true },
   { titulo: "Nova compra", href: "/compras/nova", icone: ShoppingCart, modulo: "compras" },
 ];
 
@@ -85,7 +85,7 @@ export function BuscaGeral() {
       return buscar(db, consulta, pode).map((r: Resultado) => ({ chave: r.chave, titulo: r.titulo, sub: r.sub, grupo: r.grupo, href: r.href, abrir: r.abrir }));
     }
     // Sem texto: ações rápidas e atalhos para os módulos liberados.
-    const acoes = ACOES.filter((a) => pode(a.modulo)).map((a) => ({ chave: a.href, titulo: a.titulo, icone: a.icone, grupo: "Ações rápidas", href: a.href }));
+    const acoes = ACOES.filter((a) => pode(a.modulo) && (!a.pagamentos || vePagamentos(perfil))).map((a) => ({ chave: a.href, titulo: a.titulo, icone: a.icone, grupo: "Ações rápidas", href: a.href }));
     const modulos = [...navPrincipal, ...navGestao, ...navRodape]
       .filter((n) => podeRota(perfil, n.href))
       .map((n) => ({ chave: `ir-${n.href}`, titulo: n.label, icone: n.icon, grupo: "Ir para", href: n.href }));

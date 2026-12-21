@@ -26,17 +26,17 @@ export type Perfil = {
 };
 
 export const MODULOS: { chave: Modulo; label: string; href: string; dica: string }[] = [
-  { chave: "inicio", label: "Início", href: "/", dica: "Resumo do dia, valores a receber e pendências" },
-  { chave: "orcamentos", label: "Orçamentos", href: "/orcamentos", dica: "Criar, enviar e acompanhar orçamentos" },
-  { chave: "pedidos", label: "Pedidos", href: "/pedidos", dica: "Pedidos fechados e etapas da produção" },
-  { chave: "compras", label: "Compras", href: "/compras", dica: "Compras de material e fornecedores" },
-  { chave: "clientes", label: "Clientes", href: "/clientes", dica: "Cadastro e histórico dos clientes" },
-  { chave: "recebimentos", label: "Recebimentos", href: "/recebimentos", dica: "Parcelas a receber e pagamentos" },
+  { chave: "inicio", label: "Início", href: "/", dica: "Painel geral: vê um resumo de tudo, inclusive valores" },
+  { chave: "orcamentos", label: "Orçamentos", href: "/orcamentos", dica: "Criar e enviar orçamentos; ao aprovar, gera o pedido e as parcelas" },
+  { chave: "pedidos", label: "Pedidos", href: "/pedidos", dica: "Etapas da produção, materiais usados e agenda do pedido (sem valores recebidos)" },
+  { chave: "compras", label: "Compras", href: "/compras", dica: "Compras, fornecedores e entrada no estoque; vê só as despesas das compras" },
+  { chave: "clientes", label: "Clientes", href: "/clientes", dica: "Cadastro dos clientes com seus orçamentos, pedidos e pagamentos" },
+  { chave: "recebimentos", label: "Recebimentos", href: "/recebimentos", dica: "Parcelas a receber e baixa de pagamentos" },
   { chave: "agenda", label: "Agenda", href: "/agenda", dica: "Visitas, medições, montagens e entregas" },
-  { chave: "financeiro", label: "Financeiro", href: "/financeiro", dica: "Despesas, contas e fluxo de caixa" },
+  { chave: "financeiro", label: "Financeiro", href: "/financeiro", dica: "Todas as despesas, contas e fluxo de caixa" },
   { chave: "estoque", label: "Estoque", href: "/estoque", dica: "Materiais, entradas e saídas" },
   { chave: "relatorios", label: "Relatórios", href: "/relatorios", dica: "Faturamento, lucro e desempenho" },
-  { chave: "configuracoes", label: "Configurações", href: "/configuracoes", dica: "Dados da empresa, formas de pagamento e etapas" },
+  { chave: "configuracoes", label: "Configurações", href: "/configuracoes", dica: "Dados da empresa, formas de pagamento e nomes das etapas" },
 ];
 
 export const TODOS: Modulo[] = MODULOS.map((m) => m.chave);
@@ -65,6 +65,15 @@ export function moduloDaRota(pathname: string): Modulo | "equipe" | null {
   for (const [rota, m] of Object.entries(EXTRAS)) if (pathname.startsWith(rota)) return m;
   const m = MODULOS.find((x) => x.href !== "/" && pathname.startsWith(x.href));
   return m ? m.chave : null;
+}
+
+/** Módulos que dão acesso às parcelas no banco (ver supabase/permissoes.sql). */
+const MODULOS_PARCELAS: Modulo[] = ["inicio", "orcamentos", "clientes", "recebimentos", "financeiro", "relatorios"];
+
+/** Vê e grava pagamentos (parcelas). Sem isso não dá para criar ou excluir pedido. */
+export function vePagamentos(perfil: Perfil | null) {
+  if (!perfil) return false;
+  return perfil.papel === "admin" || MODULOS_PARCELAS.some((m) => perfil.permissoes.includes(m));
 }
 
 export function pode(perfil: Perfil | null, alvo: Modulo | "equipe" | null) {

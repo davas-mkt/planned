@@ -4,7 +4,8 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Card, CardHead, Field, Input, PageHeader, Textarea } from "@/components/ui";
 import { ClienteSelect, PlanoFields } from "@/components/forms";
-import { useAcoes, useDB } from "@/lib/store";
+import { useAcoes, useDB, useVePagamentos } from "@/lib/store";
+import { SemPermissao } from "@/components/SemPermissao";
 import { addDias, hoje, parseNum } from "@/lib/format";
 import type { PlanoPagamento } from "@/lib/regras";
 
@@ -76,12 +77,17 @@ function Form() {
 }
 
 export default function NovoPedido() {
+  const vePagamentos = useVePagamentos();
   return (
     <>
       <PageHeader back backHref="/pedidos" backLabel="Pedidos" title="Novo pedido" />
-      <Suspense>
-        <Form />
-      </Suspense>
+      {vePagamentos ? (
+        <Suspense>
+          <Form />
+        </Suspense>
+      ) : (
+        <SemPermissao voltar="/pedidos" />
+      )}
     </>
   );
 }

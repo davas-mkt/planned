@@ -8,7 +8,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, Card, CardHead, Pill } from "./ui";
 import { useConta, useDB } from "@/lib/store";
-import { pode } from "@/lib/permissoes";
+import { pode, vePagamentos } from "@/lib/permissoes";
 import { addDias, brl, diffDias, DIAS_LONGOS, fmtDiaMes, fmtDiaSemana, haQuanto, hoje, parseIso, plural, saudacao } from "@/lib/format";
 import { compraTone, dataPrevistaParcela, etapaTone, itensAgenda, materialAcabando, numeroFmt, pedidoAberto, pedidoAtrasado, situacaoCompra, situacaoParcela, textoEntrega, tipoTone } from "@/lib/regras";
 
@@ -79,7 +79,7 @@ export function MeuDia() {
 
   const acoes = [
     ve("orcamentos") && { href: "/orcamentos/novo", label: "Novo orçamento" },
-    ve("pedidos") && { href: "/pedidos/novo", label: "Novo pedido" },
+    ve("pedidos") && vePagamentos(perfil) && { href: "/pedidos/novo", label: "Novo pedido" },
     ve("compras") && { href: "/compras/nova", label: "Nova compra" },
   ].filter(Boolean) as { href: string; label: string }[];
 

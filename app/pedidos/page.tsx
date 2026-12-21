@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { Button, Filters, MobileList, PageHeader, Pill, Table, Two, ViewTabs, type Vista } from "@/components/ui";
 import { RelatorioPedidos } from "@/components/relatorios";
-import { useDB } from "@/lib/store";
+import { useDB, useVePagamentos } from "@/lib/store";
 import { brl, fmtDiaSemana, hoje, plural } from "@/lib/format";
 import { bate, etapaFinal, etapaTone, numeroFmt, pedidoAberto, pedidoAtrasado, recebidoDoPedido, textoEntrega } from "@/lib/regras";
 
 export default function Pedidos() {
+  const vePagamentos = useVePagamentos();
   const db = useDB();
   const cfg = db.config;
   const final = etapaFinal(cfg);
@@ -34,7 +35,7 @@ export default function Pedidos() {
       <PageHeader
         title="Pedidos"
         sub={`${abertos.length} em andamento${atrasados.length ? `, ${plural(atrasados.length, "atrasado", "atrasados")}` : ""}`}
-        actions={<Button href="/pedidos/novo">Novo pedido</Button>}
+        actions={vePagamentos ? <Button href="/pedidos/novo">Novo pedido</Button> : undefined}
       />
       <ViewTabs value={vista} onChange={setVista} />
       {vista === "Relatório" ? (
@@ -48,7 +49,7 @@ export default function Pedidos() {
               { label: "Cliente e móvel" },
               { label: "Etapa", width: "150px" },
               { label: "Valor", width: "110px", align: "right" },
-              { label: "Recebido", width: "110px", align: "right" },
+              ...(vePagamentos ? [{ label: "Recebido", width: "110px", align: "right" as const }] : []),
               { label: "Entrega", width: "170px", align: "right" },
             ]}
             hrefs={lista.map((p) => `/pedidos/${p.id}`)}
@@ -62,9 +63,13 @@ export default function Pedidos() {
                   {p.etapa}
                 </Pill>,
                 brl(p.valor),
-                <span key="r" className={rec >= p.valor ? "text-green" : ""}>
-                  {brl(rec)}
-                </span>,
+                ...(vePagamentos
+                  ? [
+                      <span key="r" className={rec >= p.valor ? "text-green" : ""}>
+                        {brl(rec)}
+                      </span>,
+                    ]
+                  : []),
                 <span key="d" className={pedidoAtrasado(p, cfg, T) ? "font-medium text-red" : ""}>
                   {textoEntrega(p, cfg, fmtDiaSemana, T)}
                 </span>,

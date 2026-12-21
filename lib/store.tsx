@@ -12,7 +12,7 @@ import { etapaFinal, gerarParcelas, numeroFmt, proximoNumero, valorCompra, type 
 import { carregar, dbVazio, diferencas, gravar, nuvemAtiva, semPermissao, supabase, temMudanca } from "./nuvem";
 import { AceitarConvite, BancoVazio, ErroCarregar, Login, NovaSenha, SemAcesso } from "@/components/Login";
 import { carregarPerfil } from "./equipe";
-import { PERFIL_LOCAL, podeRota, type Perfil } from "./permissoes";
+import { PERFIL_LOCAL, podeRota, vePagamentos, type Perfil } from "./permissoes";
 import { usePathname } from "next/navigation";
 import { SemPermissao } from "@/components/SemPermissao";
 
@@ -277,6 +277,11 @@ export function Pronto({ children }: { children: ReactNode }) {
 }
 
 /** Diz se a pessoa logada pode abrir uma rota (para esconder links e menus). */
+export function useVePagamentos() {
+  const { perfil } = useCtx();
+  return vePagamentos(perfil);
+}
+
 export function usePode() {
   const { perfil } = useCtx();
   return useCallback((href: string) => podeRota(perfil, href), [perfil]);
