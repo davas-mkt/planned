@@ -74,6 +74,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 
 - 2026-12-21: tela de login redesenhada com as cores do sistema; fluxo completo de recuperação de senha.
 - 2026-12-21: logo da Planned no menu, no login, no celular, no PDF e no ícone da aba.
+- 2026-12-21: logo da tela de login diminuída (150 px no computador, 108 px no celular).
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.
 - Sem travessão.
