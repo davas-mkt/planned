@@ -10,7 +10,11 @@ import { criarSeed, VERSAO_DB } from "./seed";
 import { hoje, uid } from "./format";
 import { etapaFinal, gerarParcelas, numeroFmt, proximoNumero, valorCompra, type PlanoPagamento } from "./regras";
 import { carregar, dbVazio, diferencas, gravar, nuvemAtiva, semPermissao, supabase, temMudanca } from "./nuvem";
-import { BancoVazio, ErroCarregar, Login, NovaSenha, SemAcesso } from "@/components/Login";
+import { AceitarConvite, BancoVazio, ErroCarregar, Login, NovaSenha, SemAcesso } from "@/components/Login";
+import { carregarPerfil } from "./equipe";
+import { PERFIL_LOCAL, podeRota, primeiraRota, type Perfil } from "./permissoes";
+import { usePathname, useRouter } from "next/navigation";
+import { SemPermissao } from "@/components/SemPermissao";
 
 const CHAVE = "planned:db";
 
@@ -22,6 +26,7 @@ type Ctx = {
   modo: "local" | "nuvem";
   status: StatusSync;
   usuario: string | null;
+  perfil: Perfil | null;
   sair: () => void;
   tentarDeNovo: () => void;
 };
@@ -57,7 +62,7 @@ function ProviderLocal({ children }: { children: ReactNode }) {
   const update = useCallback((fn: (db: DB) => DB) => setDb((d) => (d ? fn(d) : d)), []);
   const resetar = useCallback(() => setDb(criarSeed()), []);
   const value = useMemo<Ctx>(
-    () => ({ db, update, resetar, modo: "local", status: "salvo", usuario: null, sair: () => {}, tentarDeNovo: () => {} }),
+    () => ({ db, update, resetar, modo: "local", status: "salvo", usuario: null, perfil: PERFIL_LOCAL, sair: () => {}, tentarDeNovo: () => {} }),
     [db, update, resetar],
   );
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
@@ -65,11 +70,12 @@ function ProviderLocal({ children }: { children: ReactNode }) {
 
 /* ---------- Modo nuvem: Supabase com login ---------- */
 
-type Fase = "verificando" | "login" | "novaSenha" | "carregando" | "vazio" | "semAcesso" | "erro" | "pronto";
+type Fase = "verificando" | "login" | "convite" | "novaSenha" | "carregando" | "vazio" | "semAcesso" | "erro" | "pronto";
 
 function ProviderNuvem({ children }: { children: ReactNode }) {
   const [fase, setFase] = useState<Fase>("verificando");
   const [usuario, setUsuario] = useState<string | null>(null);
+  const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [db, setDb] = useState<DB | null>(null);
   const [status, setStatus] = useState<StatusSync>("salvo");
 
@@ -83,6 +89,14 @@ function ProviderNuvem({ children }: { children: ReactNode }) {
   const abrir = useCallback(async () => {
     setFase("carregando");
     try {
+      // Quem não está na equipe (ou foi desativado) não vê nada: avisa em vez de mostrar o banco vazio.
+      const { data: sessao } = await supabase().auth.getUser();
+      const p = sessao.user?.email ? await carregarPerfil(sessao.user.email) : null;
+      setPerfil(p);
+      if (!p) {
+        setFase("semAcesso");
+        return;
+      }
       const r = await carregar();
       base.current = r.db;
       setDb(r.db);
@@ -98,6 +112,11 @@ function ProviderNuvem({ children }: { children: ReactNode }) {
     const sb = supabase();
     // Link de recuperação de senha chega com "type=recovery" no endereço.
     const recuperando = /type=recovery/.test(window.location.hash + window.location.search);
+    // Link de convite: a pessoa cria o próprio acesso, com ou sem alguém logado neste aparelho.
+    if (window.location.pathname.startsWith("/convite")) {
+      setFase("convite");
+      return;
+    }
     sb.auth.getSession().then(({ data }) => {
       if (data.session) {
         setUsuario(data.session.user.email ?? "");
@@ -112,6 +131,7 @@ function ProviderNuvem({ children }: { children: ReactNode }) {
         setFase("novaSenha");
       } else if (ev === "SIGNED_OUT") {
         setUsuario(null);
+        setPerfil(null);
         setDb(null);
         base.current = null;
         setFase("login");
@@ -189,11 +209,12 @@ function ProviderNuvem({ children }: { children: ReactNode }) {
     else descarregar();
   }, [fase, abrir, descarregar]);
   const value = useMemo<Ctx>(
-    () => ({ db, update, resetar: () => {}, modo: "nuvem", status, usuario, sair, tentarDeNovo }),
-    [db, update, status, usuario, sair, tentarDeNovo],
+    () => ({ db, update, resetar: () => {}, modo: "nuvem", status, usuario, perfil, sair, tentarDeNovo }),
+    [db, update, status, usuario, perfil, sair, tentarDeNovo],
   );
 
   if (fase === "verificando" || fase === "carregando") return <div className="py-24 text-center text-sm text-muted">Carregando…</div>;
+  if (fase === "convite") return <AceitarConvite />;
   if (fase === "login") return <Login onEntrou={abrir} />;
   if (fase === "novaSenha") return <NovaSenha onPronto={abrir} />;
   if (fase === "erro") return <ErroCarregar onTentar={abrir} onSair={sair} />;
@@ -241,14 +262,30 @@ export function useDBTalvez() {
 
 /** Modo de armazenamento, status da gravação e conta. */
 export function useConta() {
-  const { modo, status, usuario, sair, tentarDeNovo } = useCtx();
-  return { modo, status, usuario, sair, tentarDeNovo };
+  const { modo, status, usuario, perfil, sair, tentarDeNovo } = useCtx();
+  return { modo, status, usuario, perfil, sair, tentarDeNovo };
 }
 
+/** Mostra a tela quando o banco carregou e a pessoa tem permissão para ela. */
 export function Pronto({ children }: { children: ReactNode }) {
-  const { db } = useCtx();
-  if (!db) return <div className="py-24 text-center text-sm text-muted">Carregando…</div>;
+  const { db, perfil } = useCtx();
+  const pathname = usePathname();
+  const router = useRouter();
+  const liberado = podeRota(perfil, pathname);
+  // Sem acesso ao Início: abre direto no primeiro módulo liberado.
+  const desviar = Boolean(db) && pathname === "/" && !liberado;
+  useEffect(() => {
+    if (desviar) router.replace(primeiraRota(perfil));
+  }, [desviar, perfil, router]);
+  if (!db || desviar) return <div className="py-24 text-center text-sm text-muted">Carregando…</div>;
+  if (!liberado) return <SemPermissao voltar={primeiraRota(perfil)} />;
   return <>{children}</>;
+}
+
+/** Diz se a pessoa logada pode abrir uma rota (para esconder links e menus). */
+export function usePode() {
+  const { perfil } = useCtx();
+  return useCallback((href: string) => podeRota(perfil, href), [perfil]);
 }
 
 /* ---------- Ações ---------- */

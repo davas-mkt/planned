@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { supabase } from "@/lib/nuvem";
+import { chamarEquipe } from "@/lib/equipe";
 import { configPadrao } from "@/lib/seed";
 import { BotaoTema } from "./BotaoTema";
 
@@ -425,6 +426,112 @@ export function NovaSenha({ onPronto }: { onPronto: () => void }) {
   );
 }
 
+/* ---------- Convite ---------- */
+
+/** Aberta pelo link que o administrador enviou: a pessoa cria o próprio acesso. */
+export function AceitarConvite() {
+  const [token] = useState(() => (typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("c") ?? "")));
+  const [convite, setConvite] = useState<{ nome: string; cargo: string } | null>(null);
+  const [invalido, setInvalido] = useState("");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [conf, setConf] = useState("");
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  useEffect(() => {
+    if (!token) {
+      setInvalido("Este link de convite está incompleto. Peça um novo ao responsável.");
+      return;
+    }
+    chamarEquipe<{ nome: string; cargo: string }>("ver-convite", { token })
+      .then(setConvite)
+      .catch((e: Error) => setInvalido(e.message));
+  }, [token]);
+
+  const curta = senha.length > 0 && senha.length < 8;
+  const diferente = conf.length > 0 && conf !== senha;
+  const pronto = email.trim() && senha.length >= 8 && senha === conf;
+
+  async function criar(e: React.FormEvent) {
+    e.preventDefault();
+    if (!pronto) return;
+    setErro("");
+    setEnviando(true);
+    const limpo = email.trim().toLowerCase();
+    try {
+      await chamarEquipe("aceitar-convite", { token, email: limpo, senha });
+      const { error } = await supabase().auth.signInWithPassword({ email: limpo, password: senha });
+      if (error) throw new Error("Acesso criado. Entre com seu e-mail e senha.");
+      salvarEmail(limpo);
+      window.location.replace("/");
+    } catch (e) {
+      setErro((e as Error).message);
+      setEnviando(false);
+    }
+  }
+
+  if (invalido)
+    return (
+      <Moldura>
+        <div className="flex flex-col gap-5">
+          <Titulo titulo="Convite indisponível" sub={invalido} />
+          <BotaoPrincipal type="button" onClick={() => window.location.replace("/")}>
+            Ir para o login
+          </BotaoPrincipal>
+        </div>
+      </Moldura>
+    );
+
+  if (!convite)
+    return (
+      <Moldura>
+        <div className="flex items-center gap-3 text-[15px] text-muted">
+          <Loader2 size={18} className="animate-spin" aria-hidden /> Abrindo convite…
+        </div>
+      </Moldura>
+    );
+
+  const primeiroNome = convite.nome.split(" ")[0];
+  return (
+    <Moldura>
+      <form onSubmit={criar} className="flex flex-col gap-5">
+        <Titulo titulo={primeiroNome ? `Olá, ${primeiroNome}!` : "Você foi convidado"} sub="Crie seu acesso ao sistema da Planned com seu e-mail e uma senha." />
+        {(convite.nome || convite.cargo) && (
+          <div className="rounded-lg border border-line bg-surface px-3.5 py-3 text-[15px]">
+            <div className="font-medium text-ink">{convite.nome}</div>
+            {convite.cargo && <div className="text-[13px] text-muted">{convite.cargo}</div>}
+          </div>
+        )}
+        <Campo id="email" label="Seu e-mail" icon={Mail} type="email" autoComplete="username" inputMode="email" placeholder="seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+        <CampoSenha
+          id="senha"
+          label="Crie uma senha"
+          autoComplete="new-password"
+          placeholder="Pelo menos 8 caracteres"
+          value={senha}
+          onChange={(e) => setSenha(e.target.value)}
+          required
+          dica={curta ? <span className="text-[13px] text-subtle">Faltam {8 - senha.length} caracteres.</span> : undefined}
+        />
+        <CampoSenha
+          id="confirmar"
+          label="Repita a senha"
+          autoComplete="new-password"
+          value={conf}
+          onChange={(e) => setConf(e.target.value)}
+          required
+          dica={diferente ? <span className="text-[13px] text-red">As senhas não são iguais.</span> : undefined}
+        />
+        {erro && <Aviso tipo="erro">{erro}</Aviso>}
+        <BotaoPrincipal carregando={enviando} disabled={!pronto}>
+          {enviando ? "Criando acesso…" : "Criar acesso e entrar"}
+        </BotaoPrincipal>
+      </form>
+    </Moldura>
+  );
+}
+
 /* ---------- Estados ---------- */
 
 export function ErroCarregar({ onTentar, onSair }: { onTentar: () => void; onSair: () => void }) {
@@ -445,7 +552,7 @@ export function SemAcesso({ email, onTentar, onSair }: { email: string; onTentar
   return (
     <Moldura>
       <div className="flex flex-col gap-5">
-        <Titulo titulo="Acesso ainda não liberado" sub="Seu login funcionou, mas este e-mail ainda não foi liberado para ver os dados da Planned." />
+        <Titulo titulo="Acesso ainda não liberado" sub="Seu login funcionou, mas este e-mail não está liberado (ou foi desativado) na equipe da Planned." />
         {email && (
           <div className="rounded-lg border border-line bg-surface px-3.5 py-3 text-[15px] text-ink">
             <span className="text-muted">Login: </span>

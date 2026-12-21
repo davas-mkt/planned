@@ -35,11 +35,12 @@ export function AvisoErroSalvar() {
 }
 
 export function CartaoConta() {
-  const { modo, usuario, sair } = useConta();
+  const { modo, usuario, perfil, sair } = useConta();
   if (modo !== "nuvem") return null;
+  const quem = [perfil?.nome, perfil?.cargo].filter(Boolean).join(" · ");
   return (
     <Card className="flex flex-col gap-3">
-      <CardHead title="Sua conta" sub={usuario ?? ""} />
+      <CardHead title="Sua conta" sub={quem ? `${quem} · ${usuario ?? ""}` : (usuario ?? "")} />
       <Button variant="secondary" icon={LogOut} onClick={sair}>
         Sair
       </Button>

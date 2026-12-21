@@ -27,11 +27,7 @@ Projeto **planned** na organização DAVAS (região São Paulo), já criado e co
 
 As duas são públicas por natureza (vão para o navegador); quem protege os dados são as regras do banco.
 
-**Dar acesso a uma pessoa**
-1. Supabase > **Authentication > Users > Add user > Create new user**: e-mail, senha e "Auto Confirm User".
-2. Supabase > **SQL Editor**: `insert into equipe (email, nome) values ('email@exemplo.com', 'Nome');`
-
-Sem o passo 2 a pessoa entra, mas não vê nem grava nada. Para tirar o acesso: `delete from equipe where email = '...';`
+**Dar acesso a uma pessoa**: pelo próprio sistema, em **Equipe** (só administradores). Dá para gerar um link de convite (a pessoa cria e-mail e senha) ou criar a conta na hora. Precisa do `supabase/equipe.sql` aplicado e da Edge Function `equipe` publicada (pasta `supabase/functions/equipe`, com "Verify JWT" desligado).
 
 **Link de "Esqueci minha senha"**: em Authentication > URL Configuration, coloque em "Site URL" o endereço onde o sistema roda (o da Vercel). O link do e-mail leva para lá e abre a tela "Criar nova senha".
 

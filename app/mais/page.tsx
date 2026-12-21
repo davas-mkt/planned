@@ -6,15 +6,18 @@ import { PageHeader } from "@/components/ui";
 import { navMais } from "@/lib/nav";
 import { useBadges } from "@/components/useBadges";
 import { CartaoConta } from "@/components/Conta";
+import { usePode } from "@/lib/store";
 
 // Tela do celular com os módulos que não cabem na barra inferior.
 export default function Mais() {
   const badges = useBadges();
+  const pode = usePode();
+  const itens = navMais.filter((i) => pode(i.href));
   return (
     <>
       <PageHeader title="Mais" sub="Todos os módulos do sistema" />
       <div className="rounded-[10px] border border-line bg-surface">
-        {navMais.map((i, idx) => {
+        {itens.map((i, idx) => {
           const Icon = i.icon;
           return (
             <Link key={i.href} href={i.href} className={`flex items-center gap-3.5 px-4 py-3.5 ${idx ? "border-t border-line" : ""}`}>

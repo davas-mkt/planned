@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
 import { navBarraCelular, navMais, isActive } from "@/lib/nav";
 import { useBadges } from "./useBadges";
+import { usePode } from "@/lib/store";
 
 const tabs = [
   ...navBarraCelular.map((i) => ({ ...i, match: [i.href] })),
@@ -14,12 +15,14 @@ const tabs = [
 export function BottomNav() {
   const pathname = usePathname();
   const badges = useBadges();
+  const pode = usePode();
+  const visiveis = tabs.filter((t) => t.href === "/mais" || pode(t.href));
   return (
     <nav
       aria-label="Navegação"
       className="print:hidden fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface px-2 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+14px)] md:hidden"
     >
-      {tabs.map((t) => {
+      {visiveis.map((t) => {
         const on = t.match.some((m) => isActive(pathname, m));
         const Icon = t.icon;
         return (

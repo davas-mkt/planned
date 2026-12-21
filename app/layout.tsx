@@ -28,9 +28,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="flex min-h-screen overflow-x-clip">
               <Sidebar />
               <main className="relative min-w-0 flex-1 px-5 pt-5 pb-28 md:px-12 md:pt-10 md:pb-12 print:p-0">
-              {/* Celular: no topo da página (sobe junto ao rolar). Computador: fixo na margem direita, fora do conteúdo. */}
-              <BotaoTema className="absolute top-3 right-3 z-30 md:fixed md:top-3 md:right-2" />
-                <div className="mx-auto flex max-w-[1240px] flex-col gap-4 md:gap-6">
+                <div className="relative mx-auto flex max-w-[1240px] flex-col gap-4 md:gap-6">
+                  {/* Botão de tema alinhado à borda direita do conteúdo (mesma linha dos cards e botões),
+                      centralizado no espaço acima do título. Sobe junto ao rolar. */}
+                  <BotaoTema className="absolute -top-2 -right-2 z-30 md:-top-[38px] md:-right-2" />
                   <Pronto>{children}</Pronto>
                 </div>
               </main>

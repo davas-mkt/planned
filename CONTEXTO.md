@@ -39,6 +39,10 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Supabase criado: projeto "planned" na organização DAVAS (sa-east-1, ref bqfevmkovrdsykacygoy), plano gratuito. Tabelas aplicadas e acesso restrito a quem está na tabela `equipe` (testado). Dados e passos no README, seção "Supabase".
 - Tela de login com visual próprio (components/Login.tsx): tela dividida, à esquerda a prancha escura com o desenho técnico de um guarda-roupa que se traça ao abrir, à direita o formulário. Tem mostrar senha, aviso de Caps Lock, lembra o último e-mail, "Esqueci minha senha" em tela própria e "Criar nova senha" ao abrir o link de recuperação. As telas de erro e primeiro acesso usam a mesma moldura. No primeiro acesso, a escolha é gravada na hora; se o banco recusar (login fora da tabela `equipe`), aparece a tela "Acesso ainda não liberado" com o e-mail, em vez de voltar ao primeiro acesso a cada recarga.
 - Logo da Planned aplicada (arquivos do Drive: Clientes > P > Planned > Identidade Visual > Logo > Sem fundo, recortados em public/marca/): vertical clara no menu lateral e no login; horizontal no topo da tela inicial do celular (principal no claro, clara no escuro); vertical principal como logo padrão do PDF do orçamento (config.logo, dá para trocar em Configurações); símbolo da marca como ícone da aba e da tela inicial do celular (app/icon.png e app/apple-icon.png).
+- Equipe e permissões (só no modo nuvem): tela /equipe para administradores (app/equipe/page.tsx). Adicionar pessoa com nome, cargo, tipo de acesso (Administrador ou Colaborador) e módulos liberados (lib/permissoes.ts, com atalhos Vendas/Produção/Financeiro). Duas formas de dar acesso: link de convite (vale 7 dias, uso único; a pessoa abre /convite?c=..., põe e-mail e cria a senha) ou criar a conta na hora com e-mail e senha. Na ficha da pessoa: editar, definir nova senha, desativar. O menu, a barra do celular e a tela Mais escondem o que a pessoa não pode ver; abrir a rota direto mostra "Você não tem acesso a esta área".
+- Banco: supabase/equipe.sql (colunas cargo, papel, permissoes, ativo, user_id na equipe; tabela convites; só admin lê a equipe toda e os convites; trava que impede ficar sem administrador). Função no servidor supabase/functions/equipe (Edge Function "equipe", Verify JWT desligado): ver-convite, aceitar-convite, criar-conta, alterar-senha. Administrador atual: joao@davas.com.
+- Limite conhecido: as permissões escondem e bloqueiam as telas, mas os dados são carregados inteiros para quem está na equipe. Quem tiver conhecimento técnico consegue ler os dados de módulos que não tem liberados. Para separar de verdade (por exemplo, esconder o financeiro de um montador), é preciso regras por tabela no banco.
+- Botão de tema alinhado à borda direita do conteúdo, no espaço acima do título (computador) e no topo da página (celular); rola junto com a página.
 - Corrigido: link dentro de link nas listas do celular (erro de hidratação). Adicionado ícone da aba.
 - Menu lateral (desktop) e conteúdo rolam de forma independente: com o mouse no menu, só o menu rola; com o mouse no conteúdo, só o conteúdo. A rolagem do menu nunca passa para a página, mesmo quando ele chega ao fim ou cabe inteiro. Lógica no hook useRolagemSoNoMenu, em components/Sidebar.tsx.
 - Menu lateral se ajusta à altura da janela: os espaçamentos encolhem de forma contínua entre 840px (tamanho cheio) e 600px (compacto), então ele cabe inteiro em janelas de até ~590px de altura. Abaixo disso rola por conta própria. Valores nas variáveis --menu-* da classe .menu-lateral, em app/globals.css.
@@ -48,7 +52,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Botão de tema (components/BotaoTema.tsx) no canto superior direito: no computador fica fixo na margem direita, fora do conteúdo; no celular fica no topo da página e sobe ao rolar. Animação em app/globals.css (.botao-tema), só roda depois do primeiro clique. Saíram o seletor Claro/Escuro do menu lateral e o cartão Aparência da tela Mais.
 
 ## Próximos passos
-1. Equipe liberada até agora: joao@davas.com. Cada novo login precisa ser criado no Supabase e o e-mail colocado na tabela `equipe` (README > Supabase).
+1. Testar a Equipe de ponta a ponta na Vercel: gerar um convite, abrir o link em outra janela anônima, criar o acesso; criar uma conta direto; trocar senha; desativar.
 2. Desligar o cadastro aberto no Supabase.
 3. Publicar na Vercel com as variáveis NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY e testar com dados reais.
 4. Com o endereço da Vercel definido, colocar ele no Supabase em Authentication > URL Configuration > Site URL (senão o link de "Esqueci minha senha" aponta para o lugar errado).
@@ -77,6 +81,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-21: logo da tela de login diminuída (150 px no computador, 108 px no celular).
 - 2026-12-21: logo diminuída também no menu lateral (116 px) e no topo da tela inicial do celular (124 px).
 - 2026-12-21: corrigido o primeiro acesso voltando a cada recarga (login fora da equipe); joao@davas.com liberado; nova tela "Acesso ainda não liberado".
+- 2026-12-21: tela Equipe (convite por link e criação de conta, cargo, permissões por módulo), tela de convite, menu filtrado por permissão; botão de tema alinhado ao conteúdo.
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.
 - Sem travessão.

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navGestao, navPrincipal, navRodape, isActive, type NavItem } from "@/lib/nav";
 import { useBadges } from "./useBadges";
-import { useDBTalvez } from "@/lib/store";
+import { useDBTalvez, usePode } from "@/lib/store";
 import { StatusSalvo } from "./Conta";
 
 function Item({ item, active, badge }: { item: NavItem; active: boolean; badge?: number }) {
@@ -60,6 +60,10 @@ export function Sidebar() {
   const badges = useBadges();
   const config = useDBTalvez()?.config;
   const ref = useRolagemSoNoMenu();
+  const pode = usePode();
+  const principal = navPrincipal.filter((i) => pode(i.href));
+  const gestao = navGestao.filter((i) => pode(i.href));
+  const rodape = navRodape.filter((i) => pode(i.href));
   return (
     <aside
       ref={ref}
@@ -70,18 +74,18 @@ export function Sidebar() {
         <img src="/marca/vertical-claro.png" alt={config?.nome ?? "Planned"} width={720} height={358} className="h-auto w-[116px]" />
       </div>
       <nav aria-label="Menu principal" className="flex flex-1 flex-col gap-(--menu-gap)">
-        {navPrincipal.map((i) => (
+        {principal.map((i) => (
           <Item key={i.href} item={i} active={isActive(pathname, i.href)} badge={badges[i.href]} />
         ))}
-        <div className="px-3 pt-(--menu-secao-pt) pb-1.5 text-[11px] font-medium tracking-[0.08em] text-side-muted uppercase">Gestão</div>
-        {navGestao.map((i) => (
+        {gestao.length > 0 && <div className="px-3 pt-(--menu-secao-pt) pb-1.5 text-[11px] font-medium tracking-[0.08em] text-side-muted uppercase">Gestão</div>}
+        {gestao.map((i) => (
           <Item key={i.href} item={i} active={isActive(pathname, i.href)} badge={badges[i.href]} />
         ))}
         <div className="flex-1" />
         <div className="flex flex-col gap-(--menu-rodape-pb) pb-(--menu-rodape-pb)">
           <StatusSalvo />
         </div>
-        {navRodape.map((i) => (
+        {rodape.map((i) => (
           <Item key={i.href} item={i} active={isActive(pathname, i.href)} badge={badges[i.href]} />
         ))}
       </nav>

@@ -11,6 +11,7 @@ import {
   BarChart3,
   Settings,
   CircleHelp,
+  UserCog,
   type LucideIcon,
 } from "lucide-react";
 
@@ -33,6 +34,7 @@ export const navGestao: NavItem[] = [
 ];
 
 export const navRodape: NavItem[] = [
+  { href: "/equipe", label: "Equipe", icon: UserCog },
   { href: "/configuracoes", label: "Configurações", icon: Settings },
   { href: "/ajuda", label: "Ajuda", icon: CircleHelp },
 ];

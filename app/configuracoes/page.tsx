@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Check, Plus, RotateCcw, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Plus, RotateCcw, Trash2, Upload, UserCog } from "lucide-react";
 import { Button, Card, CardHead, Field, IconButton, Input, LinkButton, PageHeader, Pill, Textarea, Toggle } from "@/components/ui";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Confirmar } from "@/components/forms";
@@ -32,7 +32,7 @@ function lerLogo(file: File): Promise<string> {
 export default function Configuracoes() {
   const db = useDB();
   const acoes = useAcoes();
-  const { modo, usuario } = useConta();
+  const { modo, usuario, perfil } = useConta();
   const [f, setF] = useState<Config>(db.config);
   const [num, setNum] = useState({ validade: String(db.config.validadeDias), prazo: String(db.config.prazoDias), margem: String(db.config.margemPadrao), sinal: String(db.config.sinalPadrao) });
   const [salvo, setSalvo] = useState(false);
@@ -252,18 +252,22 @@ export default function Configuracoes() {
           </Card>
 
           <Card>
-            <CardHead title="Usuários" sub="Quem pode acessar o sistema" />
+            <CardHead title="Equipe" sub="Quem acessa o sistema e o que cada pessoa pode ver" />
             <div className="flex items-center gap-3 border-t border-line pt-3">
-              <div className="flex size-9 items-center justify-center rounded-full bg-gray-soft text-[15px] font-medium">{f.nome[0] ?? "P"}</div>
+              <div className="flex size-9 items-center justify-center rounded-full bg-gray-soft text-[15px] font-medium">{(perfil?.nome || f.nome)[0] ?? "P"}</div>
               <div className="flex-1">
-                <div className="text-[15px] font-medium">Proprietário</div>
-                <div className="text-[13px] text-muted">{usuario || f.email || "E-mail de acesso"}</div>
+                <div className="text-[15px] font-medium">{perfil?.nome || "Proprietário"}</div>
+                <div className="text-[13px] text-muted">{[perfil?.cargo, usuario || f.email].filter(Boolean).join(" · ") || "E-mail de acesso"}</div>
               </div>
-              <Pill tone="gray">Administrador</Pill>
+              <Pill tone="gray">{perfil?.papel === "admin" ? "Administrador" : "Colaborador"}</Pill>
             </div>
-            <p className="pt-3 text-xs text-subtle">
-              {modo === "nuvem" ? "Para dar acesso a outra pessoa, crie o login dela no Supabase, em Authentication." : "Login e convites entram junto com o banco de dados."}
-            </p>
+            {perfil?.papel === "admin" && (
+              <div className="pt-3">
+                <Button variant="secondary" icon={UserCog} href="/equipe">
+                  {modo === "nuvem" ? "Gerenciar equipe" : "Ver equipe"}
+                </Button>
+              </div>
+            )}
           </Card>
         </div>
       </div>
