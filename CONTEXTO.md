@@ -86,6 +86,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-21: logo da tela de login diminuída (150 px no computador, 108 px no celular).
 - 2026-12-21: logo diminuída também no menu lateral (116 px) e no topo da tela inicial do celular (124 px).
 - 2026-12-21: corrigido o primeiro acesso voltando a cada recarga (login fora da equipe); joao@davas.com liberado; nova tela "Acesso ainda não liberado".
+- 2026-12-21: revisão do banco (sem tabelas abertas, regra da equipe otimizada).
 - 2026-12-21: permissões separadas por tabela no banco (permissoes.sql) e app ajustado para quem não vê pagamentos.
 - 2026-12-21: tela Equipe (convite por link e criação de conta, cargo, permissões por módulo), tela de convite, menu filtrado por permissão; botão de tema alinhado ao conteúdo.
 - 2026-12-21: botão de tema vira interruptor visível com sol e lua (mais fácil de perceber).

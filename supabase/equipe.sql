@@ -58,7 +58,7 @@ grant execute on function privado.eh_admin() to authenticated;
 -- Equipe: cada um lê a própria linha; o admin lê e altera todas.
 drop policy if exists "ver a propria linha ou admin" on public.equipe;
 create policy "ver a propria linha ou admin" on public.equipe for select to authenticated
-  using (email = lower(coalesce((select auth.jwt() ->> 'email'), '')) or (select privado.eh_admin()));
+  using (email = (select lower(coalesce(auth.jwt() ->> 'email', ''))) or (select privado.eh_admin()));
 drop policy if exists "admin altera" on public.equipe;
 create policy "admin altera" on public.equipe for update to authenticated
   using ((select privado.eh_admin())) with check ((select privado.eh_admin()));
