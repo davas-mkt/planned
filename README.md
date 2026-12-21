@@ -33,7 +33,7 @@ As duas são públicas por natureza (vão para o navegador); quem protege os dad
 
 **Link de "Esqueci minha senha"**: em Authentication > URL Configuration, coloque em "Site URL" o endereço onde o sistema roda (o da Vercel). O link do e-mail leva para lá e abre a tela "Criar nova senha".
 
-**Desligar o cadastro aberto**: Authentication > Sign In / Providers > desmarcar "Allow new users to sign up".
+**Cadastro aberto desligado** (feito em 2026-12-21): Authentication > Sign In / Providers > "Allow new users to sign up" desmarcado. Convites e contas criadas pelo admin continuam funcionando, porque passam pela função "equipe".
 
 **Ligar o sistema ao banco**: cadastre `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` (com os valores acima) na Vercel (Settings > Environment Variables) ou num `.env.local` para rodar no computador. Sem elas o sistema abre no modo de teste. No primeiro acesso, escolha "Começar do zero" ou "Enviar os dados deste aparelho".
 
