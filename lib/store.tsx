@@ -10,7 +10,7 @@ import { criarSeed, VERSAO_DB } from "./seed";
 import { hoje, uid } from "./format";
 import { etapaFinal, gerarParcelas, numeroFmt, proximoNumero, valorCompra, type PlanoPagamento } from "./regras";
 import { carregar, dbVazio, diferencas, gravar, nuvemAtiva, supabase, temMudanca } from "./nuvem";
-import { BancoVazio, ErroCarregar, Login } from "@/components/Login";
+import { BancoVazio, ErroCarregar, Login, NovaSenha } from "@/components/Login";
 
 const CHAVE = "planned:db";
 
@@ -65,7 +65,7 @@ function ProviderLocal({ children }: { children: ReactNode }) {
 
 /* ---------- Modo nuvem: Supabase com login ---------- */
 
-type Fase = "verificando" | "login" | "carregando" | "vazio" | "erro" | "pronto";
+type Fase = "verificando" | "login" | "novaSenha" | "carregando" | "vazio" | "erro" | "pronto";
 
 function ProviderNuvem({ children }: { children: ReactNode }) {
   const [fase, setFase] = useState<Fase>("verificando");
@@ -96,14 +96,21 @@ function ProviderNuvem({ children }: { children: ReactNode }) {
   // Sessão: entra direto se já fez login neste aparelho.
   useEffect(() => {
     const sb = supabase();
+    // Link de recuperação de senha chega com "type=recovery" no endereço.
+    const recuperando = /type=recovery/.test(window.location.hash + window.location.search);
     sb.auth.getSession().then(({ data }) => {
       if (data.session) {
         setUsuario(data.session.user.email ?? "");
-        abrir();
+        if (recuperando) setFase("novaSenha");
+        else abrir();
       } else setFase("login");
     });
     const { data } = sb.auth.onAuthStateChange((ev, sessao) => {
-      if (ev === "SIGNED_OUT") {
+      if (ev === "PASSWORD_RECOVERY") {
+        // Veio pelo link do e-mail "Esqueci minha senha": pede a senha nova antes de abrir o app.
+        if (sessao) setUsuario(sessao.user.email ?? "");
+        setFase("novaSenha");
+      } else if (ev === "SIGNED_OUT") {
         setUsuario(null);
         setDb(null);
         base.current = null;
@@ -188,6 +195,7 @@ function ProviderNuvem({ children }: { children: ReactNode }) {
 
   if (fase === "verificando" || fase === "carregando") return <div className="py-24 text-center text-sm text-muted">Carregando…</div>;
   if (fase === "login") return <Login onEntrou={abrir} />;
+  if (fase === "novaSenha") return <NovaSenha onPronto={abrir} />;
   if (fase === "erro") return <ErroCarregar onTentar={abrir} onSair={sair} />;
   if (fase === "vazio")
     return (

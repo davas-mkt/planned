@@ -208,3 +208,28 @@ body {
 input[type="search"]::-webkit-search-cancel-button {
   cursor: pointer;
 }
+
+/* Tela de login: o desenho do móvel se traça ao abrir e as cotas aparecem em seguida. */
+.desenho-traco [pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: desenhar 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.desenho-traco [pathLength]:nth-child(n + 2) { animation-delay: 0.25s; }
+.desenho-traco [pathLength]:nth-child(n + 4) { animation-delay: 0.45s; }
+.desenho-traco [pathLength]:nth-child(n + 9) { animation-delay: 0.65s; }
+.desenho-traco [pathLength]:nth-child(n + 11) { animation-delay: 0.85s; }
+.desenho-cota {
+  opacity: 0;
+  animation: aparecer 0.6s ease 1.5s forwards;
+}
+@keyframes desenhar {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes aparecer {
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desenho-traco [pathLength] { animation: none; stroke-dashoffset: 0; }
+  .desenho-cota { animation: none; opacity: 1; }
+}

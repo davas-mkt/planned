@@ -33,6 +33,8 @@ As duas são públicas por natureza (vão para o navegador); quem protege os dad
 
 Sem o passo 2 a pessoa entra, mas não vê nem grava nada. Para tirar o acesso: `delete from equipe where email = '...';`
 
+**Link de "Esqueci minha senha"**: em Authentication > URL Configuration, coloque em "Site URL" o endereço onde o sistema roda (o da Vercel). O link do e-mail leva para lá e abre a tela "Criar nova senha".
+
 **Desligar o cadastro aberto**: Authentication > Sign In / Providers > desmarcar "Allow new users to sign up".
 
 **Ligar o sistema ao banco**: cadastre `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` (com os valores acima) na Vercel (Settings > Environment Variables) ou num `.env.local` para rodar no computador. Sem elas o sistema abre no modo de teste. No primeiro acesso, escolha "Começar do zero" ou "Enviar os dados deste aparelho".

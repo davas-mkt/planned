@@ -37,6 +37,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 ## Estado atual
 - Todas as telas funcionam de verdade: criar, editar, excluir, filtros, relatórios, PDF do orçamento.
 - Supabase criado: projeto "planned" na organização DAVAS (sa-east-1, ref bqfevmkovrdsykacygoy), plano gratuito. Tabelas aplicadas e acesso restrito a quem está na tabela `equipe` (testado). Dados e passos no README, seção "Supabase".
+- Tela de login com visual próprio (components/Login.tsx): tela dividida, à esquerda a prancha escura com o desenho técnico de um guarda-roupa que se traça ao abrir, à direita o formulário. Tem mostrar senha, aviso de Caps Lock, lembra o último e-mail, "Esqueci minha senha" em tela própria e "Criar nova senha" ao abrir o link de recuperação. As telas de erro e primeiro acesso usam a mesma moldura.
 - Corrigido: link dentro de link nas listas do celular (erro de hidratação). Adicionado ícone da aba.
 - Menu lateral (desktop) e conteúdo rolam de forma independente: com o mouse no menu, só o menu rola; com o mouse no conteúdo, só o conteúdo. A rolagem do menu nunca passa para a página, mesmo quando ele chega ao fim ou cabe inteiro. Lógica no hook useRolagemSoNoMenu, em components/Sidebar.tsx.
 - Menu lateral se ajusta à altura da janela: os espaçamentos encolhem de forma contínua entre 840px (tamanho cheio) e 600px (compacto), então ele cabe inteiro em janelas de até ~590px de altura. Abaixo disso rola por conta própria. Valores nas variáveis --menu-* da classe .menu-lateral, em app/globals.css.
@@ -49,8 +50,9 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 1. Criar o login do dono no Supabase e colocar o e-mail na tabela `equipe` (README > Supabase).
 2. Desligar o cadastro aberto no Supabase.
 3. Publicar na Vercel com as variáveis NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY e testar com dados reais.
-4. Logo no Storage do Supabase (hoje vai como imagem pequena dentro da configuração).
-5. Faltam no Figma: versões mobile de Relatórios, Configurações e Ajuda e a tela de login.
+4. Com o endereço da Vercel definido, colocar ele no Supabase em Authentication > URL Configuration > Site URL (senão o link de "Esqueci minha senha" aponta para o lugar errado).
+5. Logo no Storage do Supabase (hoje vai como imagem pequena dentro da configuração).
+6. Faltam no Figma: versões mobile de Relatórios, Configurações e Ajuda e a tela de login (já existe no código).
 
 ## Fluxo de trabalho (obrigatório)
 - Repositório oficial: https://github.com/davas-mkt/planned (branch main).
@@ -69,6 +71,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-04: troca de tema vira um ícone animado no canto superior direito (sai do menu lateral e da tela Mais).
 - 2026-12-21: projeto Supabase criado, tabelas aplicadas, acesso restrito à lista da equipe.
 
+- 2026-12-21: tela de login redesenhada com as cores do sistema; fluxo completo de recuperação de senha.
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.
 - Sem travessão.
