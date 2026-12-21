@@ -66,8 +66,8 @@ export function Sidebar() {
       className="menu-lateral print:hidden sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col overflow-y-auto overscroll-contain bg-side px-4 pt-(--menu-pt) pb-(--menu-pb) [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin] md:flex"
     >
       <div className="px-3 pb-(--menu-topo-pb)">
-        <div className="text-[26px] font-medium tracking-[-0.01em] text-[#F4F1EC]">{config?.nome ?? "Planned"}</div>
-        <div className="text-[13px] text-side-muted">{config?.slogan ?? "Marcenaria sob medida"}</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/marca/vertical-claro.png" alt={config?.nome ?? "Planned"} width={720} height={358} className="h-auto w-[150px]" />
       </div>
       <nav aria-label="Menu principal" className="flex flex-1 flex-col gap-(--menu-gap)">
         {navPrincipal.map((i) => (

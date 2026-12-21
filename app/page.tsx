@@ -29,7 +29,12 @@ export default function Inicio() {
       <header className="flex flex-col gap-4 md:flex-row md:items-end">
         <div className="flex-1">
           <div className="mb-3 flex items-center pr-11 md:hidden">
-            <span className="flex-1 text-xl font-medium tracking-[-0.01em]">{cfg.nome}</span>
+            <span className="flex-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/marca/horizontal-principal.png" alt={cfg.nome} width={720} height={115} className="h-auto w-[150px] dark:hidden" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/marca/horizontal-claro.png" alt="" width={720} height={115} className="hidden h-auto w-[150px] dark:block" />
+            </span>
             <span className="text-[13px] text-muted">{fmtDiaSemana(T)}</span>
           </div>
           <p className="hidden text-sm text-muted md:block first-letter:uppercase">

@@ -10,6 +10,7 @@ export const VERSAO_DB = 1;
 export const configPadrao: Config = {
   nome: "Planned",
   slogan: "Marcenaria sob medida",
+  logo: "/marca/vertical-principal.png",
   whatsapp: "(31) 99999-0000",
   email: "contato@planned.com.br",
   endereco: "Rua dos Marceneiros, 45 · Centro",

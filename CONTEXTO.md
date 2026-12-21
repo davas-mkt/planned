@@ -38,6 +38,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - Todas as telas funcionam de verdade: criar, editar, excluir, filtros, relatórios, PDF do orçamento.
 - Supabase criado: projeto "planned" na organização DAVAS (sa-east-1, ref bqfevmkovrdsykacygoy), plano gratuito. Tabelas aplicadas e acesso restrito a quem está na tabela `equipe` (testado). Dados e passos no README, seção "Supabase".
 - Tela de login com visual próprio (components/Login.tsx): tela dividida, à esquerda a prancha escura com o desenho técnico de um guarda-roupa que se traça ao abrir, à direita o formulário. Tem mostrar senha, aviso de Caps Lock, lembra o último e-mail, "Esqueci minha senha" em tela própria e "Criar nova senha" ao abrir o link de recuperação. As telas de erro e primeiro acesso usam a mesma moldura.
+- Logo da Planned aplicada (arquivos do Drive: Clientes > P > Planned > Identidade Visual > Logo > Sem fundo, recortados em public/marca/): vertical clara no menu lateral e no login; horizontal no topo da tela inicial do celular (principal no claro, clara no escuro); vertical principal como logo padrão do PDF do orçamento (config.logo, dá para trocar em Configurações); símbolo da marca como ícone da aba e da tela inicial do celular (app/icon.png e app/apple-icon.png).
 - Corrigido: link dentro de link nas listas do celular (erro de hidratação). Adicionado ícone da aba.
 - Menu lateral (desktop) e conteúdo rolam de forma independente: com o mouse no menu, só o menu rola; com o mouse no conteúdo, só o conteúdo. A rolagem do menu nunca passa para a página, mesmo quando ele chega ao fim ou cabe inteiro. Lógica no hook useRolagemSoNoMenu, em components/Sidebar.tsx.
 - Menu lateral se ajusta à altura da janela: os espaçamentos encolhem de forma contínua entre 840px (tamanho cheio) e 600px (compacto), então ele cabe inteiro em janelas de até ~590px de altura. Abaixo disso rola por conta própria. Valores nas variáveis --menu-* da classe .menu-lateral, em app/globals.css.
@@ -72,6 +73,7 @@ Sistema de gestão para a marcenaria Planned, cliente do João. Hoje o dono orga
 - 2026-12-21: projeto Supabase criado, tabelas aplicadas, acesso restrito à lista da equipe.
 
 - 2026-12-21: tela de login redesenhada com as cores do sistema; fluxo completo de recuperação de senha.
+- 2026-12-21: logo da Planned no menu, no login, no celular, no PDF e no ícone da aba.
 ## Preferências do João
 - Respostas curtas e diretas, em português do Brasil.
 - Sem travessão.

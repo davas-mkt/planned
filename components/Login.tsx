@@ -31,8 +31,8 @@ function Prancha() {
   return (
     <aside className="relative flex shrink-0 flex-col overflow-hidden bg-side text-side-text md:min-h-dvh md:border-r md:border-white/5 md:w-[46%] md:max-w-[640px]">
       <div className="relative z-10 px-6 pt-6 md:px-12 md:pt-12">
-        <div className="text-[26px] leading-none font-medium tracking-[-0.01em] text-[#F4F1EC] md:text-[34px]">{configPadrao.nome}</div>
-        <div className="pt-1.5 text-[13px] text-side-muted md:text-[15px]">{configPadrao.slogan}</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/marca/vertical-claro.png" alt={configPadrao.nome} width={720} height={358} className="h-auto w-[132px] md:w-[200px]" />
       </div>
 
       <div className="relative flex flex-1 items-center justify-center px-6 py-4 md:px-12 md:py-8">

@@ -50,7 +50,7 @@ export default function OrcamentoPdf() {
         <header className="flex flex-wrap items-start gap-5 border-b border-[#dcd5ca] pb-6">
           {cfg.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={cfg.logo} alt="" className="size-16 object-contain" />
+            <img src={cfg.logo} alt="" className="h-16 w-auto max-w-[180px] object-contain" />
           ) : (
             <div className="flex size-16 items-center justify-center rounded-lg bg-[#1f1b17] text-3xl font-medium text-[#F4F1EC]">{cfg.nome[0]}</div>
           )}
