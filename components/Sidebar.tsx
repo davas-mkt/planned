@@ -67,7 +67,7 @@ export function Sidebar() {
     >
       <div className="px-3 pb-(--menu-topo-pb)">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/marca/vertical-claro.png" alt={config?.nome ?? "Planned"} width={720} height={358} className="h-auto w-[150px]" />
+        <img src="/marca/vertical-claro.png" alt={config?.nome ?? "Planned"} width={720} height={358} className="h-auto w-[116px]" />
       </div>
       <nav aria-label="Menu principal" className="flex flex-1 flex-col gap-(--menu-gap)">
         {navPrincipal.map((i) => (

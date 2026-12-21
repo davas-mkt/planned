@@ -31,9 +31,9 @@ export default function Inicio() {
           <div className="mb-3 flex items-center pr-11 md:hidden">
             <span className="flex-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/marca/horizontal-principal.png" alt={cfg.nome} width={720} height={115} className="h-auto w-[150px] dark:hidden" />
+              <img src="/marca/horizontal-principal.png" alt={cfg.nome} width={720} height={115} className="h-auto w-[124px] dark:hidden" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/marca/horizontal-claro.png" alt="" width={720} height={115} className="hidden h-auto w-[150px] dark:block" />
+              <img src="/marca/horizontal-claro.png" alt="" width={720} height={115} className="hidden h-auto w-[124px] dark:block" />
             </span>
             <span className="text-[13px] text-muted">{fmtDiaSemana(T)}</span>
           </div>
